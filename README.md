@@ -16,7 +16,7 @@ Coding agents say "done" too easily. A text diff or a passing happy-path test do
 >
 > The earlier 60-second cut is kept at [`demo/proofloop-demo-60s.mp4`](demo/proofloop-demo-60s.mp4) (built by the legacy `scripts/build-demo-video.py`).
 >
-> **YouTube:** `<!-- TODO: paste YouTube link here before Jan 6 2027 15:00 UTC -->` (upload pending; requires Kaiser's YouTube channel).
+> **YouTube demo:** https://www.youtube.com/watch?v=kKdCVbpMX1k
 >
 > Local proof artifacts from the reproducible demo are in [`runs/demo/`](runs/demo/): attempt 1 catches the broken login, the fix command applies the one-line server fix, and attempt 2 passes every claim on video. Open [`runs/demo/final-receipt/index.html`](runs/demo/final-receipt/index.html) for the shareable receipt (video, checklist, clickable timestamps, verdicts, evidence).
 
