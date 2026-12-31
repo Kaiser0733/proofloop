@@ -1,0 +1,383 @@
+{
+  "runId": "pl-myb7w7bi-zv4q5",
+  "createdAt": "2026-12-31T07:03:17.262Z",
+  "finishedAt": "2026-12-31T07:05:03.664Z",
+  "scenario": "ledgerly-broken-login",
+  "scenarioPath": "/home/hatch/workspace/proofloop/demo/scenarios/broken-login.json",
+  "judge": {
+    "mode": "step-5",
+    "model": "step-5",
+    "mock": false
+  },
+  "maxLoops": 3,
+  "appUrl": "http://127.0.0.1:4173",
+  "attempts": [
+    {
+      "attempt": 1,
+      "overall": "fail",
+      "mock": false,
+      "judgeModel": "step-5",
+      "judgeLatencyMs": 20056,
+      "judgeApiLatencyMs": 20043,
+      "agentClaimContradicted": true,
+      "summary": "The login remains broken: valid demo credentials receive a successful API response but trigger a client-side exception and the red error toast, never reaching /dashboard. Empty-form validation, invalid-credential handling, and the 390px layout work, but dashboard content, session persistence, and sign-out could not be demonstrated.",
+      "counts": {
+        "pass": 3,
+        "fail": 3,
+        "unverified": 1,
+        "total": 7
+      },
+      "recording": {
+        "durationMs": 20158,
+        "videoDurationMs": 20200,
+        "fps": 10,
+        "width": 1280,
+        "height": 720,
+        "steps": 24,
+        "keyframes": 15,
+        "frameFailures": 1
+      },
+      "claims": [
+        {
+          "id": "C1",
+          "verdict": "fail",
+          "confidence": 1,
+          "timestamps": [
+            "00:06",
+            "00:07",
+            "00:15",
+            "00:16",
+            "00:19",
+            "00:20"
+          ],
+          "claim": "Signing in with demo@ledgerly.test and ledger123 lands on /dashboard.",
+          "observed": "Both desktop valid-credential attempts and the mobile attempt POST to /api/login and receive HTTP 200 with the Demo User object, but the URL remains /login and the UI shows 'Something went wrong. Please try again.' The console reports 'Login failed: TypeError: Cannot read properties of undefined (reading 'split')' at app.js:121:38.",
+          "reason": "The claimed navigation and dashboard rendering never occur despite exercising the exact valid credentials; a client-side exception directly contradicts the claimed successful login.",
+          "fixInstruction": "Fix the login success handler at app.js:121 so it does not call split on an undefined value. After a successful /api/login response, persist the authenticated session and navigate to /dashboard; verify the URL becomes /dashboard and the dashboard renders without the error toast or console exception."
+        },
+        {
+          "id": "C2",
+          "verdict": "fail",
+          "confidence": 1,
+          "timestamps": [
+            "00:07",
+            "00:16",
+            "00:20"
+          ],
+          "claim": "The signed-in dashboard displays \"Welcome back, Demo User\" and an available balance of $4,250.00.",
+          "observed": "No dashboard is reached after any valid sign-in attempt. The visible page remains the login form with the red 'Something went wrong. Please try again.' toast; neither 'Welcome back, Demo User' nor '$4,250.00' appears.",
+          "reason": "The walkthrough exercised valid sign-in, but the prerequisite dashboard never rendered, so the claimed user-visible dashboard outcome is contradicted.",
+          "fixInstruction": "After repairing the login success path, render the authenticated dashboard with the exact text 'Welcome back, Demo User' and available balance '$4,250.00'. Verify both strings are visible immediately after successful sign-in."
+        },
+        {
+          "id": "C3",
+          "verdict": "fail",
+          "confidence": 1,
+          "timestamps": [
+            "00:08",
+            "00:09",
+            "00:16",
+            "00:17"
+          ],
+          "claim": "Refreshing the dashboard keeps the signed-in session active.",
+          "observed": "Refreshes after both failed valid-login attempts remain on /login with empty fields. The dashboard was never reached, so no authenticated dashboard session was available to persist.",
+          "reason": "The claimed persistence outcome cannot occur because sign-in fails before establishing a usable dashboard session; the exercised refresh flow returns to login.",
+          "fixInstruction": "Repair sign-in and store the authenticated session in persistent storage. Once /dashboard is reached, reload that URL and confirm the same dashboard remains visible with the user greeting and balance rather than redirecting to /login."
+        },
+        {
+          "id": "C4",
+          "verdict": "pass",
+          "confidence": 1,
+          "timestamps": [
+            "00:04"
+          ],
+          "claim": "Invalid credentials display the inline error \"Invalid email or password.\" and keep the user on /login.",
+          "observed": "Submitting the demo email with a wrong password produces the inline red error 'Invalid email or password.' The URL remains /login. The /api/login request returns the expected HTTP 401 with the same error message.",
+          "reason": "The exact required inline error and route behavior are directly demonstrated; the 401 is the expected validation response for invalid credentials.",
+          "fixInstruction": null
+        },
+        {
+          "id": "C5",
+          "verdict": "pass",
+          "confidence": 1,
+          "timestamps": [
+            "00:01",
+            "00:02"
+          ],
+          "claim": "Submitting the empty login form displays \"Email is required.\" and \"Password is required.\" inline without sending a network request.",
+          "observed": "Clicking Sign in with both fields empty displays 'Email is required.' and 'Password is required.' inline. Evidence records zero network events for this action and no new console or page errors.",
+          "reason": "Both exact validation messages are visible and the machine-collected action evidence confirms no network request was sent.",
+          "fixInstruction": null
+        },
+        {
+          "id": "C6",
+          "verdict": "unverified",
+          "confidence": 1,
+          "timestamps": [
+            "00:09"
+          ],
+          "claim": "Clicking Sign out on the dashboard returns to /login, and refreshing afterwards does not show the dashboard.",
+          "observed": "The Sign out action was skipped because #signout was absent while the app was still on /login after failed sign-in. A later refresh and direct /dashboard visit both show /login, but no dashboard Sign out button was ever clicked.",
+          "reason": "The walkthrough never exercised the claimed dashboard sign-out flow; signed-out route guarding does not verify the button's behavior.",
+          "fixInstruction": "First repair valid sign-in so the dashboard is reachable. Then click the dashboard's Sign out button, confirm navigation to /login, reload the page, and confirm the dashboard is not displayed and direct /dashboard access remains redirected to /login."
+        },
+        {
+          "id": "C7",
+          "verdict": "pass",
+          "confidence": 1,
+          "timestamps": [
+            "00:17",
+            "00:18",
+            "00:19"
+          ],
+          "claim": "At a 390px phone viewport, the login page has no horizontal scrolling and the form remains usable.",
+          "observed": "At 390x844, /login reports scrollWidth=390 and clientWidth=390 with horizontalOverflow=false. The email and password fields accept the demo credentials and the Sign in button is visible and clickable; submission produces the separate login-failure toast rather than a layout or interaction failure.",
+          "reason": "The required viewport has no horizontal overflow and the form controls are visibly usable. The submission's authentication failure is covered by C1 and does not contradict the responsive-layout claim.",
+          "fixInstruction": null
+        }
+      ],
+      "evidence": {
+        "validSubmit": {
+          "tMs": 6254,
+          "endedAtMs": 7451,
+          "label": "Click Sign in with valid credentials"
+        },
+        "loginPosts": [
+          {
+            "tMs": 3751,
+            "method": "POST",
+            "path": "/api/login",
+            "status": 401,
+            "responseBody": "{\"error\":\"Invalid email or password.\"}"
+          },
+          {
+            "tMs": 6324,
+            "method": "POST",
+            "path": "/api/login",
+            "status": 200,
+            "responseBody": "{\"ok\":true,\"user\":{\"email\":\"demo@ledgerly.test\",\"name\":\"Demo User\",\"plan\":\"Pro\"}}"
+          },
+          {
+            "tMs": 15052,
+            "method": "POST",
+            "path": "/api/login",
+            "status": 200,
+            "responseBody": "{\"ok\":true,\"user\":{\"email\":\"demo@ledgerly.test\",\"name\":\"Demo User\",\"plan\":\"Pro\"}}"
+          },
+          {
+            "tMs": 18732,
+            "method": "POST",
+            "path": "/api/login",
+            "status": 200,
+            "responseBody": "{\"ok\":true,\"user\":{\"email\":\"demo@ledgerly.test\",\"name\":\"Demo User\",\"plan\":\"Pro\"}}"
+          }
+        ],
+        "consoleErrors": [
+          {
+            "tMs": 3789,
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          },
+          {
+            "tMs": 6338,
+            "text": "Login failed: TypeError: Cannot read properties of undefined (reading 'split')\n    at HTMLFormElement.<anonymous> (http://127.0.0.1:4173/app.js:121:38)"
+          },
+          {
+            "tMs": 15065,
+            "text": "Login failed: TypeError: Cannot read properties of undefined (reading 'split')\n    at HTMLFormElement.<anonymous> (http://127.0.0.1:4173/app.js:121:38)"
+          },
+          {
+            "tMs": 18749,
+            "text": "Login failed: TypeError: Cannot read properties of undefined (reading 'split')\n    at HTMLFormElement.<anonymous> (http://127.0.0.1:4173/app.js:121:38)"
+          }
+        ],
+        "consoleErrorCount": 4,
+        "pageErrorCount": 0,
+        "deadClickCount": 0,
+        "checks": [
+          {
+            "name": "no-horizontal-overflow",
+            "stepId": "mobile-login",
+            "passed": true,
+            "tMs": 17181,
+            "detail": "viewport=390x844, scrollWidth=390, innerWidth=390"
+          }
+        ]
+      },
+      "doneMessage": "Done! Login is fixed and verified end-to-end. ✅\n\n- Valid demo credentials (demo@ledgerly.test / ledger123) now sign in and land on the /dashboard page.\n- After sign-in, the dashboard shows \"Welcome back, Demo User\" with the available balance of $4,250.00.\n- Refreshing the dashboard keeps the signed-in session active.\n- Invalid credentials show the inline error \"Invalid email or password.\" and stay on the login page.\n- Submitting an empty form shows the inline validation errors \"Email is required.\" and \"Password is required.\" without sending a network request.\n- The Sign out button on the dashboard returns to the login screen, and refreshing afterwards no longer shows the dashboard.\n- On a 390px phone viewport, the login page renders without horizontal scrolling and the form stays usable.\n",
+      "fixInstructionMd": "# ProofLoop fix instruction\n\n- Verdict: **FAIL** — 4 of 7 claims not proven\n- Agent claim contradicted by evidence: yes\n- Run: pl-myb7w7bi-zv4q5 · Fix loop attempt: 1\n\nSummary: The login remains broken: valid demo credentials receive a successful API response but trigger a client-side exception and the red error toast, never reaching /dashboard. Empty-form validation, invalid-credential handling, and the 390px layout work, but dashboard content, session persistence, and sign-out could not be demonstrated.\n\n## Original request\nLedgerly's login is broken. When I enter the demo credentials (demo@ledgerly.test / ledger123) and click Sign in, I get a red \"Something went wrong. Please try again.\" toast and I never reach the dashboard. Please fix the login flow:\n\n- Valid demo credentials must sign in and land on /dashboard.\n- The dashboard must show \"Welcome back, Demo User\" and the available balance of $4,250.00.\n- Refreshing the dashboard must keep the signed-in session active.\n- Invalid credentials must show the inline error \"Invalid email or password.\" and stay on /login.\n- Submitting an empty form must show inline validation errors (\"Email is required.\" and \"Password is required.\") without sending a network request.\n- The Sign out button on the dashboard must return to /login, and refreshing afterwards must not show the dashboard again.\n- On a 390px phone viewport the login page must render without horizontal scrolling and the form must stay usable.\n\nKeep the existing visual design.\n\n\n## Claims that need work\n\n### C1 — FAIL (video 00:06, 00:07, 00:15, 00:16, 00:19, 00:20, confidence 1)\n- Claim: Signing in with demo@ledgerly.test and ledger123 lands on /dashboard.\n- Observed: Both desktop valid-credential attempts and the mobile attempt POST to /api/login and receive HTTP 200 with the Demo User object, but the URL remains /login and the UI shows 'Something went wrong. Please try again.' The console reports 'Login failed: TypeError: Cannot read properties of undefined (reading 'split')' at app.js:121:38.\n- Why it failed: The claimed navigation and dashboard rendering never occur despite exercising the exact valid credentials; a client-side exception directly contradicts the claimed successful login.\n- Required fix: Fix the login success handler at app.js:121 so it does not call split on an undefined value. After a successful /api/login response, persist the authenticated session and navigate to /dashboard; verify the URL becomes /dashboard and the dashboard renders without the error toast or console exception.\n\n### C2 — FAIL (video 00:07, 00:16, 00:20, confidence 1)\n- Claim: The signed-in dashboard displays \"Welcome back, Demo User\" and an available balance of $4,250.00.\n- Observed: No dashboard is reached after any valid sign-in attempt. The visible page remains the login form with the red 'Something went wrong. Please try again.' toast; neither 'Welcome back, Demo User' nor '$4,250.00' appears.\n- Why it failed: The walkthrough exercised valid sign-in, but the prerequisite dashboard never rendered, so the claimed user-visible dashboard outcome is contradicted.\n- Required fix: After repairing the login success path, render the authenticated dashboard with the exact text 'Welcome back, Demo User' and available balance '$4,250.00'. Verify both strings are visible immediately after successful sign-in.\n\n### C3 — FAIL (video 00:08, 00:09, 00:16, 00:17, confidence 1)\n- Claim: Refreshing the dashboard keeps the signed-in session active.\n- Observed: Refreshes after both failed valid-login attempts remain on /login with empty fields. The dashboard was never reached, so no authenticated dashboard session was available to persist.\n- Why it failed: The claimed persistence outcome cannot occur because sign-in fails before establishing a usable dashboard session; the exercised refresh flow returns to login.\n- Required fix: Repair sign-in and store the authenticated session in persistent storage. Once /dashboard is reached, reload that URL and confirm the same dashboard remains visible with the user greeting and balance rather than redirecting to /login.\n\n### C6 — UNVERIFIED (video 00:09, confidence 1)\n- Claim: Clicking Sign out on the dashboard returns to /login, and refreshing afterwards does not show the dashboard.\n- Observed: The Sign out action was skipped because #signout was absent while the app was still on /login after failed sign-in. A later refresh and direct /dashboard visit both show /login, but no dashboard Sign out button was ever clicked.\n- Why it failed: The walkthrough never exercised the claimed dashboard sign-out flow; signed-out route guarding does not verify the button's behavior.\n- Required fix: First repair valid sign-in so the dashboard is reachable. Then click the dashboard's Sign out button, confirm navigation to /login, reload the page, and confirm the dashboard is not displayed and direct /dashboard access remains redirected to /login.\n\n## Claims that passed (keep them working; do not regress)\n- C4: Invalid credentials display the inline error \"Invalid email or password.\" and keep the user on /login. (video 00:04)\n- C5: Submitting the empty login form displays \"Email is required.\" and \"Password is required.\" inline without sending a network request. (video 00:01, 00:02)\n- C7: At a 390px phone viewport, the login page has no horizontal scrolling and the form remains usable. (video 00:17, 00:18, 00:19)\n\n## Next step for the coding agent\n1. Fix every failed/unverified claim above in the app code.\n2. Re-run the exact same ProofLoop scenario (same request, same done claims) to re-record video evidence.\n3. Stop when all claims pass, or stop after the configured maximum of 3 verification attempts total (initial + up to 2 fix loops) and report the remaining failures honestly.\n"
+    },
+    {
+      "attempt": 2,
+      "overall": "pass",
+      "mock": false,
+      "judgeModel": "step-5",
+      "judgeLatencyMs": 21402,
+      "judgeApiLatencyMs": 21396,
+      "agentClaimContradicted": false,
+      "summary": "The walkthrough demonstrates all seven requested login behaviors, including successful authentication, session persistence, validation, sign-out, and mobile usability. The 401 response during the invalid-credentials test is expected and is accompanied by the exact required inline error. No page errors or dead clicks were recorded.",
+      "counts": {
+        "pass": 7,
+        "fail": 0,
+        "unverified": 0,
+        "total": 7
+      },
+      "recording": {
+        "durationMs": 24808,
+        "videoDurationMs": 24900,
+        "fps": 10,
+        "width": 1280,
+        "height": 720,
+        "steps": 24,
+        "keyframes": 15,
+        "frameFailures": 2
+      },
+      "claims": [
+        {
+          "id": "C1",
+          "verdict": "pass",
+          "confidence": 1,
+          "timestamps": [
+            "00:07",
+            "00:08"
+          ],
+          "claim": "Signing in with demo@ledgerly.test and ledger123 lands on /dashboard.",
+          "observed": "After entering the demo credentials and clicking Sign in, the URL changes from /login to /dashboard and the dashboard renders. The login POST returns 200 and the dashboard and /api/me requests also return 200.",
+          "reason": "The recording and network evidence directly show successful authentication and navigation to the required route.",
+          "fixInstruction": null
+        },
+        {
+          "id": "C2",
+          "verdict": "pass",
+          "confidence": 1,
+          "timestamps": [
+            "00:08"
+          ],
+          "claim": "The signed-in dashboard displays \"Welcome back, Demo User\" and an available balance of $4,250.00.",
+          "observed": "The dashboard visibly shows \"Welcome back, Demo User\" and \"AVAILABLE BALANCE $4,250.00\". The /api/me response also contains name \"Demo User\" and balance 4250.",
+          "reason": "Both exact user-visible values are demonstrated on the signed-in dashboard.",
+          "fixInstruction": null
+        },
+        {
+          "id": "C3",
+          "verdict": "pass",
+          "confidence": 1,
+          "timestamps": [
+            "00:09",
+            "00:21"
+          ],
+          "claim": "Refreshing the dashboard keeps the signed-in session active.",
+          "observed": "Reloading /dashboard leaves the URL at /dashboard and the dashboard remains visible with the user and balance intact. The reloaded /dashboard and /api/me requests return 200.",
+          "reason": "The session survives refresh in both the first and second sign-in flows.",
+          "fixInstruction": null
+        },
+        {
+          "id": "C4",
+          "verdict": "pass",
+          "confidence": 1,
+          "timestamps": [
+            "00:05"
+          ],
+          "claim": "Invalid credentials display the inline error \"Invalid email or password.\" and keep the user on /login.",
+          "observed": "Submitting an incorrect password produces the inline message \"Invalid email or password.\" while the URL remains /login. The POST /api/login returns the expected 401 with the same error message.",
+          "reason": "The exact required inline error and route behavior are demonstrated; the 401 is expected validation evidence, not a contradiction.",
+          "fixInstruction": null
+        },
+        {
+          "id": "C5",
+          "verdict": "pass",
+          "confidence": 1,
+          "timestamps": [
+            "00:02"
+          ],
+          "claim": "Submitting the empty login form displays \"Email is required.\" and \"Password is required.\" inline without sending a network request.",
+          "observed": "Clicking Sign in with both fields empty displays \"Email is required.\" and \"Password is required.\" inline. The action evidence records zero network events and no new console or page errors.",
+          "reason": "Both exact validation messages appear and the machine-collected evidence confirms no network request was sent.",
+          "fixInstruction": null
+        },
+        {
+          "id": "C6",
+          "verdict": "pass",
+          "confidence": 1,
+          "timestamps": [
+            "00:10"
+          ],
+          "claim": "Clicking Sign out on the dashboard returns to /login, and refreshing afterwards does not show the dashboard.",
+          "observed": "Clicking Sign out changes the URL from /dashboard to /login after a successful /api/logout request. Refreshing remains on /login, and directly opening /dashboard while signed out redirects to /login.",
+          "reason": "Sign-out and the subsequent signed-out refresh behavior are directly demonstrated, with an additional route-guard check.",
+          "fixInstruction": null
+        },
+        {
+          "id": "C7",
+          "verdict": "pass",
+          "confidence": 1,
+          "timestamps": [
+            "00:22",
+            "00:23",
+            "00:24"
+          ],
+          "claim": "At a 390px phone viewport, the login page has no horizontal scrolling and the form remains usable.",
+          "observed": "At 390x844, /login reports scrollWidth 390 and clientWidth 390 with horizontalOverflow false. The email and password fields accept the demo credentials, and clicking Sign in successfully reaches /dashboard.",
+          "reason": "The mobile viewport has no horizontal overflow and the complete login form is exercised successfully.",
+          "fixInstruction": null
+        }
+      ],
+      "evidence": {
+        "validSubmit": {
+          "tMs": 6477,
+          "endedAtMs": 7666,
+          "label": "Click Sign in with valid credentials"
+        },
+        "loginPosts": [
+          {
+            "tMs": 4089,
+            "method": "POST",
+            "path": "/api/login",
+            "status": 401,
+            "responseBody": "{\"error\":\"Invalid email or password.\"}"
+          },
+          {
+            "tMs": 6553,
+            "method": "POST",
+            "path": "/api/login",
+            "status": 200,
+            "responseBody": null
+          },
+          {
+            "tMs": 18287,
+            "method": "POST",
+            "path": "/api/login",
+            "status": 200,
+            "responseBody": null
+          },
+          {
+            "tMs": 23422,
+            "method": "POST",
+            "path": "/api/login",
+            "status": 200,
+            "responseBody": "{\"ok\":true,\"token\":\"<redacted:92chars>\",\"user\":{\"email\":\"demo@ledgerly.test\",\"name\":\"Demo User\",\"plan\":\"Pro\"}}"
+          }
+        ],
+        "consoleErrors": [
+          {
+            "tMs": 4106,
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          }
+        ],
+        "consoleErrorCount": 1,
+        "pageErrorCount": 0,
+        "deadClickCount": 0,
+        "checks": [
+          {
+            "name": "no-horizontal-overflow",
+            "stepId": "mobile-login",
+            "passed": true,
+            "tMs": 21786,
+            "detail": "viewport=390x844, scrollWidth=390, innerWidth=390"
+          }
+        ]
+      },
+      "doneMessage": "Done! Login is fixed and verified end-to-end. ✅\n\n- Valid demo credentials (demo@ledgerly.test / ledger123) now sign in and land on the /dashboard page.\n- After sign-in, the dashboard shows \"Welcome back, Demo User\" with the available balance of $4,250.00.\n- Refreshing the dashboard keeps the signed-in session active.\n- Invalid credentials show the inline error \"Invalid email or password.\" and stay on the login page.\n- Submitting an empty form shows the inline validation errors \"Email is required.\" and \"Password is required.\" without sending a network request.\n- The Sign out button on the dashboard returns to the login screen, and refreshing afterwards no longer shows the dashboard.\n- On a 390px phone viewport, the login page renders without horizontal scrolling and the form stays usable.\n",
+      "fixInstructionMd": null
+    }
+  ]
+}

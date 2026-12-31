@@ -1,0 +1,24 @@
+{
+  "name": "proofloop-demo-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ProofLoop motion-graphics demo video built with Remotion from real Step 5 attempt artifacts",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "sync": "node scripts/sync-assets.mjs && node scripts/screenshot-receipt.mjs",
+    "audio": "python3 scripts/make_audio.py",
+    "still": "remotion still src/index.ts ProofLoopDemo out/still.png",
+    "render": "npm run sync && remotion render src/index.ts ProofLoopDemo out/proofloop-demo-v2.mp4 --codec h264 --audio-codec aac --audio-bitrate 192k --crf 17 --concurrency 2"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.553",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.553"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "typescript": "5.9.3"
+  }
+}
