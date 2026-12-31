@@ -1,0 +1,47 @@
+# ProofLoop resume verification — 2026-12-31T11:09:04Z
+
+local_head: 15167cbc13b658a022ec6bcada81aa1d7ea57c7b
+remote_head: 15167cbc13b658a022ec6bcada81aa1d7ea57c7b
+working_tree_at_session_start: clean (0 changed paths); runs/resume-check.log is the new verification log
+
+== npm test ==
+✔ buildJudgeMessages places video before text and includes keyframes (26.669683ms)
+✔ extractClaims and judgeEvidence send documented StepFun request shape and parse verdicts (472.315216ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4721.519781
+
+== offline mock demo smoke test (not Step 5) ==
+command: npm run demo:mock
+exit: 0
+result: attempts 2, fixLoops 1, overall=pass with MOCK judge (offline plumbing only)
+
+== plugin zip consistency ==
+entries=27 mismatches=0
+
+== final receipt relative refs ==
+local_refs=52 missing=0
+91824f03c524c76a129eb03915fd49aaf6caa60d0aa69b5824bb525610d8976c runs/demo/attempt-2/video.mp4
+91824f03c524c76a129eb03915fd49aaf6caa60d0aa69b5824bb525610d8976c runs/demo/final-receipt/assets/video.mp4
+
+== real Step 5 run artifacts ==
+runId: pl-myb7w7bi-zv4q5 overall: pass attempts: 2 fixLoopsUsed: 1 judge: {'mode': 'step-5', 'model': 'step-5', 'mock': False}
+attempt 1: fail pass=3 fail=3 unverified=1 model=step-5 mock=False video=frames+ffmpeg 1280x720
+attempt 2: pass pass=7 fail=0 unverified=0 model=step-5 mock=False video=frames+ffmpeg 1280x720
+usage: {'calls': 3, 'step5Calls': 3, 'mockCalls': 0, 'prompt_tokens': 75090, 'completion_tokens': 3333, 'total_tokens': 78423, 'latencyMs': 44555}
+
+== demo video ==
+codec_name=h264
+width=1280
+height=720
+r_frame_rate=30/1
+codec_name=aac
+r_frame_rate=0/0
+duration=60.000000
+size=1557049
+e4be3e390be79ccced2b4078e14acf446da3ffcd35e4b5665221503bc88038b7  demo/proofloop-demo-60s.mp4

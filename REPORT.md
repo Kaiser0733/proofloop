@@ -82,7 +82,14 @@ Chromium native recording/screenshots can wedge on this VM, so ProofLoop's defau
 
 `npm test` → **14/14 pass** (`runs/tests.log`), covering JSON/claim normalization, strict verdict contract (omitted claims become unverified + overall fail), mock judge, timestamp formatting, fix instruction, StepFun request shape with video before text and keyframes (mock HTTP API), ffmpeg CFR stitching, and receipt generation.
 
-## 7. Remaining work / blockers (none block the core loop)
+## 7. Resume verification (2026-12-31 11:09 UTC)
+
+- Re-checked the pushed state: local `HEAD` and `origin/main` are the same commit (`15167cb` at check time); working tree was clean before this verification commit.
+- `npm test` → **14/14 pass** again; offline mock smoke test `npm run demo:mock` → exit 0 (MOCK judge only, 2 attempts, 1 fix loop, clearly labeled non-Step-5 plumbing check).
+- `dist/proofloop-0.1.0.zip` matches the working tree byte-for-byte across all 27 entries; `runs/demo/final-receipt/index.html` has 52 relative references and 0 missing assets; its `assets/video.mp4` sha256 equals `attempt-2/video.mp4`.
+- Real Step 5 artifacts unchanged: run `pl-myb7w7bi-zv4q5`, attempt 1 FAIL 3/7 (`agent_claim_contradicted: true`), attempt 2 PASS 7/7, 3 Step 5 calls / 78,423 tokens, no mock verdicts; 60 s demo video sha256 matches the recorded hash. Full check log: `runs/resume-check.log`.
+
+## 8. Remaining work / blockers (none block the core loop)
 
 - **No core-loop blocker.** Real Step 5 claims + per-claim video verdicts + fix loop + receipt are proven and pushed.
 - **Demo video:** the 60-second demo is recorded and committed locally (`demo/proofloop-demo-60s.mp4`, 60.0 s, 1280×720, H.264/AAC) via the deterministic builder `scripts/build-demo-video.py`; **only the YouTube upload remains** (requires Kaiser's YouTube channel login; README keeps the placeholder and links the local MP4 until then). Deadline Jan 6 2027 15:00 UTC. The local proof artifacts and receipts are already in `runs/demo/`.
