@@ -8,6 +8,7 @@ runs/mock-demo/
 runs/rec-test/
 runs/recording-only/
 runs/frame-check/
+.video-build/
 demo/app/.variant
 hb-proofloop.log
 *.log.tmp
