@@ -1,6 +1,6 @@
 # ProofLoop — Build Report
 
-**Status:** Core loop proven end-to-end with real Step 5 verdicts; plugin packaged and installed in Step Code CLI 0.3.1 (local marketplace path test); receipt page generated and verified; code pushed to `Kaiser0733/proofloop` (`main`). Built by **Kaiser0733** only.
+**Status:** Core loop proven end-to-end with real Step 5 verdicts; plugin packaged and installed in Step Code CLI 0.3.1 (local + GitHub marketplace tests); receipt page generated and verified; 60-second demo video built and committed (YouTube upload pending); code pushed to `Kaiser0733/proofloop` (`main`). Built by **Kaiser0733** only.
 
 Report date: 2026-12-31 UTC.
 
@@ -59,8 +59,16 @@ Chromium native recording/screenshots can wedge on this VM, so ProofLoop's defau
 ## 4. Repository & README
 
 - Pushed to **`https://github.com/Kaiser0733/proofloop`** branch `main`; commit includes code, manifests, tests, demo, real Step 5 run artifacts, plugin install logs, and this report.
-- `README.md`: English, tagline **"Done is a claim, video is proof"**, build/install/usage, plugin install, receipt details, repo layout, verification notes, MIT license © Kaiser0733. Demo section has the YouTube placeholder (`<!-- TODO: paste YouTube link here before Jan 6 2027 15:00 UTC -->`) pointing at local artifacts in `runs/demo/`.
+- `README.md`: English, tagline **"Done is a claim, video is proof"**, build/install/usage, plugin install, receipt details, repo layout, verification notes, MIT license © Kaiser0733. Demo section links the committed 60-second MP4 and keeps the YouTube placeholder (`<!-- TODO: paste YouTube link here before Jan 6 2027 15:00 UTC -->`), plus local artifacts in `runs/demo/`.
 - No secrets committed: Step 5 key never hardcoded; users supply `STEP_API_KEY` (or `--api-key` / `STEP_API_BASE`). During development the judge used the local loopback proxy at `http://127.0.0.1:8654/v1` with a placeholder bearer token (the proxy injects the vaulted key upstream); the shipped plugin defaults to `https://api.stepfun.ai/v1`.
+
+### 60-second demo video (committed; YouTube upload pending)
+
+- **`demo/proofloop-demo-60s.mp4`** — 60.000 s, 1280×720, 30 fps H.264 video + silent AAC audio, 1,557,049 bytes (sha256 `e4be3e390be79ccced2b4078e14acf446da3ffcd35e4b5665221503bc88038b7`; recorded in `runs/demo-video-check.log`).
+- Built deterministically by **`scripts/build-demo-video.py`** from committed real artifacts only: `runs/demo/run.json`, `claims.json`, `attempt-1/verdict.json`, `attempt-2/verdict.json`, real `attempt-1/video.mp4` and `attempt-2/video.mp4` clips (4.5–12.5 s and 5–10 s), real screenshots (`04-after-valid-login.jpg`, `15-mobile-dashboard.jpg`), and `final-receipt/index.html`. No mock footage and no invented verdicts.
+- Timeline: title 0–5 s; claim 5–10.5 s; attempt-1 clip + "claim contradicted" banner 10.5–18.5 s; FAIL verdict 18.5–25 s; fix loop 25–30 s; attempt-2 clip + "Step 5 pass" banner 30–35 s; adversarial walkthrough + 390×844 phone screenshot 35–40 s; receipt 40–49 s; install/usage 49–54 s; close 54–60 s.
+- Verified: `runs/demo-video-check.log` records `ffprobe` metadata (duration 60.000000 s, h264 1280×720 30/1 fps, aac 48 kHz stereo) and a **14/14** `npm test` pass. Ten frames from the final MP4 (2.5, 7.5, 14, 21.5, 27.5, 32.5, 37.5, 44, 51.5, 57.5 s) were extracted and visually reviewed: legible text, no overlap on the FAIL/mobile/install slides, complete phone screenshot, wrapped install commands. `.video-build/` intermediates are git-ignored.
+- **Not done:** YouTube upload — requires Kaiser's YouTube account/channel login, which is not available on this VM. README keeps the placeholder and links the committed MP4; only the upload + link paste remain before the Jan 6 2027 15:00 UTC deadline.
 
 ## 5. Fix loop — implemented in code + skill
 
@@ -77,7 +85,7 @@ Chromium native recording/screenshots can wedge on this VM, so ProofLoop's defau
 ## 7. Remaining work / blockers (none block the core loop)
 
 - **No core-loop blocker.** Real Step 5 claims + per-claim video verdicts + fix loop + receipt are proven and pushed.
-- **Demo video:** the 60-second YouTube demo is not recorded/uploaded yet; README keeps the placeholder until then (deadline Jan 6 2027 15:00 UTC). The local proof artifacts and receipts are already in `runs/demo/`.
+- **Demo video:** the 60-second demo is recorded and committed locally (`demo/proofloop-demo-60s.mp4`, 60.0 s, 1280×720, H.264/AAC) via the deterministic builder `scripts/build-demo-video.py`; **only the YouTube upload remains** (requires Kaiser's YouTube channel login; README keeps the placeholder and links the local MP4 until then). Deadline Jan 6 2027 15:00 UTC. The local proof artifacts and receipts are already in `runs/demo/`.
 - **Step 5 key:** the development proxy (`http://127.0.0.1:8654/v1`, restarted via `python3 ~/workspace/stepfun-proxy/run.py`) holds the vaulted key and may die on VM restart; this affects only development reruns, not the shipped plugin, which requires the user's own `STEP_API_KEY`. Never commit a key.
 - **StepPage publishing** of `final-receipt/` is optional and not done.
 - **Scope:** web apps only (v1), as specified.

@@ -12,7 +12,9 @@ Coding agents say "done" too easily. A text diff or a passing happy-path test do
 
 ## Demo
 
-> **60-second demo video (YouTube):** `<!-- TODO: paste YouTube link here before Jan 6 2027 15:00 UTC -->`
+> **60-second demo video:** [`demo/proofloop-demo-60s.mp4`](demo/proofloop-demo-60s.mp4) — 60.0 s, 1280×720, 30 fps, H.264/AAC, built from the committed real Step 5 run artifacts by `scripts/build-demo-video.py` (no mock footage).
+>
+> **YouTube:** `<!-- TODO: paste YouTube link here before Jan 6 2027 15:00 UTC -->` (upload pending; requires Kaiser's YouTube channel).
 >
 > Local proof artifacts from the reproducible demo are in [`runs/demo/`](runs/demo/): attempt 1 catches the broken login, the fix command applies the one-line server fix, and attempt 2 passes every claim on video. Open [`runs/demo/final-receipt/index.html`](runs/demo/final-receipt/index.html) for the shareable receipt (video, checklist, clickable timestamps, verdicts, evidence).
 
@@ -160,9 +162,12 @@ src/stepfun.js           OpenAI-compatible StepFun Chat Completions client
 src/loop.js              Verify/fix loop, receipts, run/usage artifacts
 src/receipt.js           Static receipt HTML generator
 src/claims.js            JSON extraction, claim normalization, mock extractor
+scripts/build-demo-video.py   Deterministic 60s demo video builder (Pillow slides + ffmpeg)
 demo/                    Ledgerly demo app (broken/fixed variants) + scenario + fix script
+demo/proofloop-demo-60s.mp4   60-second demo video (real run footage + verdict slides)
 test/                    Unit + mock-API integration tests (`npm test`)
 runs/demo/               Real Step 5 demo run artifacts (video, evidence, verdicts, receipts)
+runs/demo-video-check.log    ffprobe + test verification log for the demo video
 ```
 
 ## Verification notes

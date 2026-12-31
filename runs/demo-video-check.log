@@ -1,0 +1,37 @@
+ProofLoop demo video verification — 2026-12-31T11:04:44Z
+
+== file ==
+-rw-rw---- 1 root root 1557049 Dec 31 10:21 demo/proofloop-demo-60s.mp4
+e4be3e390be79ccced2b4078e14acf446da3ffcd35e4b5665221503bc88038b7  demo/proofloop-demo-60s.mp4
+
+== ffprobe ==
+codec_name=h264
+codec_type=video
+width=1280
+height=720
+r_frame_rate=30/1
+codec_name=aac
+codec_type=audio
+sample_rate=48000
+channels=2
+r_frame_rate=0/0
+duration=60.000000
+size=1557049
+bit_rate=207606
+
+== frame review ==
+Extracted frames at 2.5, 7.5, 14, 21.5, 27.5, 32.5, 37.5, 44, 51.5, 57.5 s from final MP4 and visually reviewed: slides legible, no text overlap, mobile screenshot complete, install commands fit, real attempt footage clips with banners.
+
+== unit/integration tests ==
+✔ stitchFramesToMp4 produces CFR video matching requested duration (414.175705ms)
+✔ generateReceipt creates static page with video, claims, timestamps and mock banner (6.446084ms)
+✔ buildJudgeMessages places video before text and includes keyframes (2.500914ms)
+✔ extractClaims and judgeEvidence send documented StepFun request shape and parse verdicts (91.406033ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 891.708692
