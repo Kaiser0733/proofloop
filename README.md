@@ -12,7 +12,9 @@ Coding agents say "done" too easily. A text diff or a passing happy-path test do
 
 ## Demo
 
-> **60-second demo video:** [`demo/proofloop-demo-60s.mp4`](demo/proofloop-demo-60s.mp4) — 60.0 s, 1280×720, 30 fps, H.264/AAC, built from the committed real Step 5 run artifacts by `scripts/build-demo-video.py` (no mock footage).
+> **Demo video (v2, Remotion motion graphics):** [`demo/proofloop-demo-v2.mp4`](demo/proofloop-demo-v2.mp4) — 71.6 s, 1920×1080, 30 fps, H.264/AAC, built with Remotion (`remotion/`) from the committed real Step 5 run artifacts. Few words, big type, raw attempt recordings front and center, real verdicts (attempt 1: **FAIL 3/7**; attempt 2: **PASS 7/7**), real keyframe/console/network evidence, real receipt render, and an original synthesized music bed + transition SFX (music never silent). No mock footage, no invented numbers. Details: [`DEMO-REPORT.md`](DEMO-REPORT.md).
+>
+> The earlier 60-second cut is kept at [`demo/proofloop-demo-60s.mp4`](demo/proofloop-demo-60s.mp4) (built by the legacy `scripts/build-demo-video.py`).
 >
 > **YouTube:** `<!-- TODO: paste YouTube link here before Jan 6 2027 15:00 UTC -->` (upload pending; requires Kaiser's YouTube channel).
 >
@@ -162,12 +164,16 @@ src/stepfun.js           OpenAI-compatible StepFun Chat Completions client
 src/loop.js              Verify/fix loop, receipts, run/usage artifacts
 src/receipt.js           Static receipt HTML generator
 src/claims.js            JSON extraction, claim normalization, mock extractor
-scripts/build-demo-video.py   Deterministic 60s demo video builder (Pillow slides + ffmpeg)
+remotion/                Remotion motion-graphics source for the v2 demo video (deterministic, real artifacts)
+remotion/scripts/        Asset sync, real receipt screenshot, and deterministic music/SFX generator
+scripts/build-demo-video.py   Legacy 60s demo video builder (Pillow slides + ffmpeg)
 demo/                    Ledgerly demo app (broken/fixed variants) + scenario + fix script
-demo/proofloop-demo-60s.mp4   60-second demo video (real run footage + verdict slides)
+demo/proofloop-demo-v2.mp4   71.6s 1080p Remotion demo video (real run footage + original music bed + SFX)
+demo/proofloop-demo-60s.mp4   60-second legacy demo video (real run footage + verdict slides)
 test/                    Unit + mock-API integration tests (`npm test`)
 runs/demo/               Real Step 5 demo run artifacts (video, evidence, verdicts, receipts)
-runs/demo-video-check.log    ffprobe + test verification log for the demo video
+DEMO-REPORT.md           Build report, verification evidence, and artifact traceability for the v2 demo
+runs/demo-video-check.log    ffprobe + test verification log for the legacy 60s demo video
 ```
 
 ## Verification notes
@@ -175,6 +181,7 @@ runs/demo-video-check.log    ffprobe + test verification log for the demo video
 - **Video path on this VM:** Chromium screenshot/recording can wedge under GPU pressure; the default `frames` mode captures JPEG frames with timestamped evidence and stitches them into a CFR H.264 MP4 with ffmpeg. Slide alignment was verified by extracting frames at evidence timestamps. `--video-mode native` remains available where Playwright `recordVideo` works.
 - **Loopback bridge:** sandboxed Chromium may have no route to host `127.0.0.1`; ProofLoop automatically bridges loopback URLs through Node `fetch` while preserving HTTP statuses, bodies, response events, and console errors (`--bridge off` disables).
 - **Judge honesty:** the mock judge is for offline plumbing tests only and is always labeled. Real verdicts require `STEP_API_KEY` and `--judge step-5`.
+- **Demo video v2 (Remotion):** built deterministically from `runs/demo/` with `cd remotion && npm install && npx remotion browser ensure && npm run audio && npm run render` (Node 20+, Python 3 with numpy, ffmpeg). `npm run sync` copies the real attempt recordings/screenshots and captures the real receipt page; no `Math.random`/`Date.now` is used in the composition. See `DEMO-REPORT.md` for frame checks, loudness, and silence checks.
 - **Scope v1:** web apps only (no Android/desktop recording).
 
 ## License

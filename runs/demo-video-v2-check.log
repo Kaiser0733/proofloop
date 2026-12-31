@@ -1,0 +1,72 @@
+== file ==
+-rw-rw---- 1 root root 18M Dec 31 12:01 demo/proofloop-demo-v2.mp4
+== ffprobe ==
+{
+    "streams": [
+        {
+            "index": 0,
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 1920,
+            "height": 1080,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "30/1",
+            "nb_frames": "2148"
+        },
+        {
+            "index": 1,
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "r_frame_rate": "0/0",
+            "nb_frames": "3358"
+        }
+    ],
+    "format": {
+        "duration": "71.616000",
+        "size": "18268205",
+        "bit_rate": "2040684"
+    }
+}
+== frame count (decoded) ==
+2148
+== loudness (EBU R128) ==
+[Parsed_ebur128_0 @ 0x77920c001fc0] Summary:
+
+  Integrated loudness:
+    I:         -14.5 LUFS
+    Threshold: -24.5 LUFS
+
+  Loudness range:
+    LRA:         2.2 LU
+    Threshold: -34.4 LUFS
+    LRA low:   -15.4 LUFS
+    LRA high:  -13.2 LUFS
+
+  True peak:
+    Peak:       -1.8 dBFS
+[out#0/null @ 0x5a07e3a52c40] video:889KiB audio:13428KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame= 2148 fps=260 q=-0.0 Lsize=N/A time=00:01:11.61 bitrate=N/A speed=8.65x elapsed=0:00:08.27    
+== silence check (-45 dB, 0.25 s) ==
+PASS: no silence >= 0.25 s below -45 dB anywhere in the file
+== audio coverage + SFX cue energy ==
+decoded audio: 71.616 s, 3437568 samples @ 48000 Hz stereo
+window RMS (0.25 s): min -23.2 dBFS, median -16.2 dBFS, max -11.9 dBFS
+first 0.25 s RMS: -23.2 dBFS | last 0.25 s RMS: -18.3 dBFS
+SFX cue energy (1 s window peak dBFS vs 0.5 s before):
+    1.20s  hook line 2 impact           pre  -18.6 -> post  -17.2 dBFS  (peak  -4.9 dBFS)
+    6.67s  claim stamp                  pre  -16.2 -> post  -16.1 dBFS  (peak  -3.1 dBFS)
+   10.40s  attempt 1 start              pre  -16.5 -> post  -16.3 dBFS  (peak  -4.8 dBFS)
+   11.60s  toast 1 error                pre  -16.8 -> post  -16.0 dBFS  (peak  -4.7 dBFS)
+   14.30s  toast 2 error                pre  -17.3 -> post  -15.9 dBFS  (peak  -4.8 dBFS)
+   17.10s  toast 3 error                pre  -16.6 -> post  -16.2 dBFS  (peak  -5.4 dBFS)
+   18.40s  evidence beat                pre  -17.1 -> post  -16.5 dBFS  (peak  -5.3 dBFS)
+   22.80s  verdict fail impact          pre  -16.4 -> post  -13.0 dBFS  (peak  -1.9 dBFS)
+   31.60s  fix start                    pre  -15.6 -> post  -15.3 dBFS  (peak  -4.5 dBFS)
+   35.33s  fix riser                    pre  -16.6 -> post  -16.0 dBFS  (peak  -7.0 dBFS)
+   37.20s  attempt 2 impact             pre  -14.8 -> post  -15.3 dBFS  (peak  -2.2 dBFS)
+   38.80s  attempt 2 dashboard pop      pre  -16.4 -> post  -15.9 dBFS  (peak  -6.4 dBFS)
+   48.40s  verdict pass impact/chime    pre  -16.5 -> post  -14.1 dBFS  (peak  -2.4 dBFS)
+   56.80s  receipt start                pre  -15.9 -> post  -16.8 dBFS  (peak  -4.7 dBFS)
+   64.73s  end card logo                pre  -15.6 -> post  -14.1 dBFS  (peak  -2.2 dBFS)

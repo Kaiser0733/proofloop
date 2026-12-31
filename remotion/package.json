@@ -9,7 +9,7 @@
     "sync": "node scripts/sync-assets.mjs && node scripts/screenshot-receipt.mjs",
     "audio": "python3 scripts/make_audio.py",
     "still": "remotion still src/index.ts ProofLoopDemo out/still.png",
-    "render": "npm run sync && remotion render src/index.ts ProofLoopDemo out/proofloop-demo-v2.mp4 --codec h264 --audio-codec aac --audio-bitrate 192k --crf 17 --concurrency 2"
+    "render": "npm run sync && remotion render src/index.ts ProofLoopDemo out/proofloop-demo-v2.raw.mp4 --codec h264 --audio-codec aac --audio-bitrate 192k --crf 17 --concurrency 2 && ffmpeg -y -v error -i out/proofloop-demo-v2.raw.mp4 -c:v copy -af volume=2.5dB -c:a aac -b:a 192k -ar 48000 -movflags +faststart out/proofloop-demo-v2.mp4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.553",
