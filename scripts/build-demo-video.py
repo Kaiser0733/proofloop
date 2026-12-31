@@ -239,24 +239,24 @@ def slide_fail(data):
     d.text((72, 48), "ATTEMPT 1  ·  BROKEN APP", font=font(19, bold=True), fill=RED)
     d.text((72, 80), "The lie is caught on video.", font=font(44, bold=True), fill=INK)
 
-    shot = paste_fit(ROOT / "runs/demo/attempt-1/screenshots/04-after-valid-login.jpg", 654, 368)
+    shot = paste_fit(ROOT / "runs/demo/attempt-1/screenshots/04-after-valid-login.jpg", 630, 368)
     shot_rgba = rounded_image(shot, 12)
     img.paste(shot_rgba, (72, 158), shot_rgba)
     d = ImageDraw.Draw(img)
     d.rounded_rectangle((72, 158, 72 + shot.width, 158 + shot.height), radius=12, outline=(248, 113, 113), width=2)
-    pill(img, d, 88, 174, "00:07.4  red toast + TypeError", RED, WHITE, font(16, bold=True), pad_x=10, pad_y=5)
+    pill(img, d, 88, 174, "00:07 · red toast", RED, WHITE, font(16, bold=True), pad_x=10, pad_y=5)
     d = ImageDraw.Draw(img)
     d.text((72, 540), "POST /api/login returns HTTP 200 without the token;", font=font(18), fill=MUTED)
     d.text((72, 566), "app.js:121 throws \u201cCannot read properties of undefined (reading 'split')\u201d.", font=font(18), fill=MUTED)
     d.text((72, 604), "URL stays /login \u2014 the claimed dashboard is never reached.", font=font(18, bold=True), fill=RED)
 
     # Right verdict panel
-    img = rounded_panel(img, (758, 142, 1216, 642), radius=18)
+    img = rounded_panel(img, (720, 142, 1216, 642), radius=18)
     d = ImageDraw.Draw(img)
-    pill(img, d, 786, 168, "FAIL", RED_SOFT, RED, font(18, bold=True), pad_x=14, pad_y=6, outline=(254, 202, 202))
+    pill(img, d, 748, 168, "FAIL", RED_SOFT, RED, font(18, bold=True), pad_x=14, pad_y=6, outline=(254, 202, 202))
     d = ImageDraw.Draw(img)
-    d.text((882, 172), "agent_claim_contradicted: yes", font=font(16), fill=RED)
-    d.text((786, 222), "Step 5 per-claim verdict", font=font(25, bold=True), fill=INK)
+    d.text((844, 172), "agent_claim_contradicted: yes", font=font(16), fill=RED)
+    d.text((748, 222), "Step 5 per-claim verdict", font=font(25, bold=True), fill=INK)
     rows = [
         ("C1", "fail", "00:06, 00:07, 00:15, 00:16, 00:19, 00:20", RED, RED_SOFT),
         ("C2", "fail", "00:07, 00:16, 00:20", RED, RED_SOFT),
@@ -268,12 +268,12 @@ def slide_fail(data):
     ]
     y = 270
     for cid, verdict, stamps, fg, bg in rows:
-        d.rounded_rectangle((786, y, 1188, y + 38), radius=9, fill=bg)
-        d.text((800, y + 9), cid, font=font(18, bold=True), fill=INK)
-        d.text((840, y + 9), verdict.upper(), font=font(15, bold=True), fill=fg)
-        d.text((922, y + 10), stamps, font=font(14), fill=MUTED)
+        d.rounded_rectangle((748, y, 1188, y + 38), radius=9, fill=bg)
+        d.text((762, y + 9), cid, font=font(18, bold=True), fill=INK)
+        d.text((796, y + 10), verdict.upper(), font=font(13, bold=True), fill=fg)
+        d.text((1178, y + 11), stamps, font=font(13), fill=MUTED, anchor="ra")
         y += 45
-    d.text((786, 596), "3 pass  ·  3 fail  ·  1 unverified", font=font(18, bold=True), fill=INK)
+    d.text((748, 596), "3 pass  ·  3 fail  ·  1 unverified", font=font(18, bold=True), fill=INK)
 
     d.text((72, 666), "Real Step 5 verdict  ·  runs/demo/attempt-1/verdict.json  ·  not a mock", font=font(17), fill=MUTED)
     return save_slide(img, "03-fail")
@@ -324,38 +324,39 @@ def slide_mobile(data):
     img = light_bg()
     d = ImageDraw.Draw(img)
     d.text((72, 46), "ADVERSARIAL WALKTHROUGH", font=font(19, bold=True), fill=INDIGO)
-    d.text((72, 78), "Walked like a real user,", font=font(42, bold=True), fill=INK)
-    d.text((72, 128), "not just a happy path.", font=font(42, bold=True), fill=INK)
-    d.text((72, 194), "Empty + wrong input, refresh, sign out, browser Back, mid-form refresh, second login, 390px phone.", font=font(19), fill=MUTED)
+    d.text((72, 78), "Walked like a real user, not just a happy path.", font=font(40, bold=True), fill=INK)
+    d.text((72, 142), "Empty + wrong input, refresh, sign out, browser Back, mid-form refresh, second login, 390px phone.", font=font(19), fill=MUTED)
 
-    # Phone frame with real mobile screenshot
-    phone = paste_fit(ROOT / "runs/demo/attempt-2/screenshots/15-mobile-dashboard.jpg", 276, 560)
-    img = rounded_panel(img, (72, 246, 388, 674), radius=30, fill=INK, outline=None, shadow_alpha=40)
-    img.paste(rounded_image(phone, 20), (92, 270), rounded_image(phone, 20))
+    # Phone frame on the right with the complete real mobile screenshot
+    phone = paste_fit(ROOT / "runs/demo/attempt-2/screenshots/15-mobile-dashboard.jpg", 228, 450)
+    img = rounded_panel(img, (936, 202, 1208, 692), radius=30, fill=INK, outline=None, shadow_alpha=40)
+    px = 936 + (272 - phone.width) // 2
+    phone_rgba = rounded_image(phone, 18)
+    img.paste(phone_rgba, (px, 222), phone_rgba)
     d = ImageDraw.Draw(img)
-    pill(img, d, 92, 236, "390 \u00d7 844 phone viewport", INDIGO, WHITE, font(15, bold=True), pad_x=10, pad_y=5)
+    pill(img, d, 950, 162, "390 × 844 phone viewport", INDIGO, WHITE, font(15, bold=True), pad_x=10, pad_y=5)
     d = ImageDraw.Draw(img)
 
-    start_x = 448
+    start_x = 72
     rows = [
-        ("Valid login lands on /dashboard", "00:07\u201300:08"),
-        ("Dashboard shows \u201cWelcome back, Demo User\u201d + $4,250.00", "00:08"),
+        ("Valid login lands on /dashboard", "00:07–00:08"),
+        ("Dashboard shows “Welcome back, Demo User” + $4,250.00", "00:08"),
         ("Refresh keeps the session active", "00:09"),
-        ("Invalid credentials show \u201cInvalid email or password.\u201d", "00:05"),
-        ("Empty form shows inline errors, no network call", "00:01\u201300:02"),
+        ("Invalid credentials show “Invalid email or password.”", "00:05"),
+        ("Empty form shows inline errors, no network call", "00:01–00:02"),
         ("Sign out returns to /login; refresh stays signed out", "00:10"),
-        ("390px phone viewport: no horizontal overflow, form usable", "00:22\u201300:24"),
+        ("390px phone viewport: no horizontal overflow, form usable", "00:22–00:24"),
     ]
-    y = 254
+    y = 218
     for text, ts in rows:
-        check_icon(d, start_x + 12, y + 12, 11, GREEN)
-        d.text((start_x + 36, y), text, font=font(20), fill=INK)
-        d.text((1146, y + 2), ts, font=font(16), fill=MUTED, anchor="ra")
-        y += 54
-        d.line((start_x + 36, y - 14, 1184, y - 14), fill=(226, 232, 240), width=1)
+        check_icon(d, start_x + 14, y + 12, 11, GREEN)
+        d.text((start_x + 38, y), text, font=font(20), fill=INK)
+        d.text((900, y + 2), ts, font=font(16), fill=MUTED, anchor="ra")
+        y += 55
+        d.line((start_x + 38, y - 14, 908, y - 14), fill=(226, 232, 240), width=1)
 
-    d.rounded_rectangle((start_x, 642, 1208, 684), radius=12, fill=GREEN_SOFT)
-    d.text((start_x + 20, 652), "Deterministic check: no-horizontal-overflow  \u00b7  scrollWidth 390 / innerWidth 390", font=font(17, bold=True), fill=GREEN)
+    d.rounded_rectangle((start_x, 624, 908, 682), radius=12, fill=GREEN_SOFT)
+    d.text((start_x + 20, 642), "Deterministic check: no-horizontal-overflow  ·  scrollWidth 390 / innerWidth 390", font=font(17, bold=True), fill=GREEN)
     return save_slide(img, "05-mobile")
 
 
@@ -415,16 +416,17 @@ def slide_install():
     d = ImageDraw.Draw(img)
     d.text((104, 242), "STEP CODE PLUGIN", font=font(16, bold=True), fill=(165, 180, 252))
     cmds = [
-        ("/plugin marketplace add Kaiser0733/proofloop", (226, 232, 240)),
+        ("/plugin marketplace add", (226, 232, 240)),
+        ("  Kaiser0733/proofloop", (165, 180, 252)),
         ("/plugin install proofloop", (226, 232, 240)),
         ("/proof", (134, 239, 172)),
     ]
-    y = 288
+    y = 282
     for cmd, color in cmds:
-        d.text((104, y), cmd, font=font(21, mono=True), fill=color)
-        y += 58
-    d.line((104, 474, 576, 474), fill=(51, 65, 85), width=1)
-    draw_wrapped(d, "The skill drives claims \u2192 adversarial scenario \u2192 real Step 5 judge \u2192 fix loop (max 3 attempts) \u2192 receipt.", font(18), (148, 163, 184), 104, 496, 470, line_gap=6)
+        d.text((104, y), cmd, font=font(20, mono=True), fill=color)
+        y += 42
+    d.line((104, 462, 576, 462), fill=(51, 65, 85), width=1)
+    draw_wrapped(d, "The skill drives claims → adversarial scenario → real Step 5 judge → fix loop (max 3 attempts) → receipt.", font(18), (148, 163, 184), 104, 484, 470, line_gap=6)
 
     img = rounded_panel(img, (640, 214, 1208, 600), radius=18, fill=INK, outline=None)
     d = ImageDraw.Draw(img)
@@ -465,14 +467,15 @@ def slide_close():
 # ---------------------------------------------------------------- clip banners
 
 def make_banner(path, left, right, accent):
-    img = Image.new("RGBA", (W, 58), (0, 0, 0, 0))
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.rectangle((0, 0, W, 58), fill=(11, 16, 32, 235))
-    d.ellipse((24, 21, 40, 37), fill=accent)
-    d.text((52, 16), left, font=font(23, bold=True), fill=WHITE)
+    top = H - 58
+    d.rectangle((0, top, W, H), fill=(11, 16, 32, 235))
+    d.ellipse((24, top + 21, 40, top + 37), fill=accent)
+    d.text((52, top + 16), left, font=font(23, bold=True), fill=WHITE)
     tw = d.textlength(right, font=font(18, bold=True))
-    d.rounded_rectangle((W - tw - 48, 11, W - 18, 47), radius=9, fill=accent)
-    d.text((W - tw - 33, 18), right, font=font(18, bold=True), fill=WHITE)
+    d.rounded_rectangle((W - tw - 48, top + 11, W - 18, top + 47), radius=9, fill=accent)
+    d.text((W - tw - 33, top + 18), right, font=font(18, bold=True), fill=WHITE)
     img.save(path, "PNG")
 
 
@@ -537,7 +540,7 @@ def main() -> int:
     timeline = [
         ("slide", slides["title"], 5.0),
         ("slide", slides["claim"], 5.5),
-        ("clip", (ROOT / "runs/demo/attempt-1/video.mp4", 4.0, 8.0, banner1), 8.0),
+        ("clip", (ROOT / "runs/demo/attempt-1/video.mp4", 4.5, 8.0, banner1), 8.0),
         ("slide", slides["fail"], 6.5),
         ("slide", slides["fix"], 5.0),
         ("clip", (ROOT / "runs/demo/attempt-2/video.mp4", 5.0, 5.0, banner2), 5.0),
