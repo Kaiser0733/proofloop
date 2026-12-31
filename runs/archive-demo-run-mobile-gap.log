@@ -1,0 +1,126 @@
+ProofLoop run pl-myaxyipg-4sfb6 · scenario="ledgerly-broken-login" · judge=step-5 (step-5) · maxLoops=3
+extracted 7 claims:
+  C1: Valid demo credentials demo@ledgerly.test / ledger123 sign in and land on /dashboard.
+  C2: After sign-in, the dashboard displays "Welcome back, Demo User" and an available balance of $4,250.00.
+  C3: Refreshing the dashboard keeps the signed-in session active.
+  C4: Invalid credentials show the inline error "Invalid email or password." and remain on /login.
+  C5: Submitting an empty form shows inline errors "Email is required." and "Password is required." without sending a network request.
+  C6: The dashboard Sign out button returns to /login, and refreshing afterwards does not show the dashboard again.
+  C7: At a 390px phone viewport, the login page has no horizontal scrolling and the form remains usable.
+
+=== Attempt 1/3: recording walkthrough ===
+starting app: node demo/app/server.js --port 4173 (cwd=/home/hatch/workspace/proofloop)
+[+817ms] app server ready
+launching Chromium (/opt/hatch/bin/hatch-chromium-sandbox) headless=true
+[+12507ms] browser launched (/opt/hatch/bin/hatch-chromium-sandbox)
+local bridge enabled for http://127.0.0.1:4173/** (loopback app served via Node fetch)
+step 01 Open /login at 1280x720
+step 02 Click Sign in with empty form
+step 03 Type valid demo email
+step 04 Type wrong password
+step 05 Click Sign in with wrong password
+step 06 Re-enter valid demo email
+step 07 Type correct demo password
+step 08 Click Sign in with valid credentials
+step 09 Refresh page to test session persistence
+step 10 Click Sign out on dashboard (if visible)
+step 11 Refresh after sign out
+step 12 Open /dashboard directly while signed out
+step 13 Press browser Back button
+step 14 Stop halfway: type partial email
+step 15 Refresh mid-typing to reset form
+step 16 Second sign-in attempt: type demo email
+step 17 Second sign-in attempt: type password
+step 18 Second sign-in attempt with valid credentials
+step 19 Refresh after second sign in
+step 20 Switch to 390x844 phone viewport
+step 21 Open /login at 390px phone viewport
+[+49118ms] frame capture stopped (100 frames, 0 failed)
+[+49118ms] pending network responses settled
+[+49412ms] browser context closed
+[+50114ms] browser closed
+stitching 100 captured frames -> 355 frames @10fps -> video.mp4 (1280x720, ~35.4s)
+[+58839ms] video assembled (35500ms, 252KB)
+recording complete: 21 steps, 13 keyframes, 3 console lines, 12 network events, video 35500ms (252KB)
+=== Attempt 1/3: judging 7 claims with Step 5 (step-5) ===
+verdict: FAIL — 3/7 passed · agent claim contradicted
+  C1 FAIL       00:15, 00:16, 00:30, 00:32  Valid demo credentials demo@ledgerly.test / ledger123 sign in and land on /dashboard.
+  C2 FAIL       00:15, 00:16, 00:30, 00:32  After sign-in, the dashboard displays "Welcome back, Demo User" and an available balance of $4,250.00.
+  C3 FAIL       00:17, 00:18, 00:32, 00:33  Refreshing the dashboard keeps the signed-in session active.
+  C4 PASS       00:09, 00:10  Invalid credentials show the inline error "Invalid email or password." and remain on /login.
+  C5 PASS       00:02, 00:04  Submitting an empty form shows inline errors "Email is required." and "Password is required." without sending a network request.
+  C6 UNVERIFIED 00:18, 00:19, 00:20, 00:22  The dashboard Sign out button returns to /login, and refreshing afterwards does not show the dashboard again.
+  C7 PASS       00:34, 00:35  At a 390px phone viewport, the login page has no horizontal scrolling and the form remains usable.
+  summary: The login remains broken: both valid-credential attempts return HTTP 200 but trigger a client-side TypeError and the red error toast, leaving the user on /login. Empty-form and invalid-credential validation pass, and the 390px layout has no horizontal overflow, but dashboard content, session persistence, and sign-out could not be demonstrated.
+fix instruction written: /home/hatch/workspace/proofloop/runs/demo/attempt-1/fix-instruction.md
+running fix command: node demo/apply-fix.js
+fix command succeeded (exit 0) -> fix-attempt-1.log
+
+=== Attempt 2/3: recording walkthrough ===
+starting app: node demo/app/server.js --port 4173 (cwd=/home/hatch/workspace/proofloop)
+[+1108ms] app server ready
+launching Chromium (/opt/hatch/bin/hatch-chromium-sandbox) headless=true
+[+13511ms] browser launched (/opt/hatch/bin/hatch-chromium-sandbox)
+local bridge enabled for http://127.0.0.1:4173/** (loopback app served via Node fetch)
+step 01 Open /login at 1280x720
+step 02 Click Sign in with empty form
+step 03 Type valid demo email
+step 04 Type wrong password
+step 05 Click Sign in with wrong password
+step 06 Re-enter valid demo email
+step 07 Type correct demo password
+step 08 Click Sign in with valid credentials
+step 09 Refresh page to test session persistence
+step 10 Click Sign out on dashboard (if visible)
+step 11 Refresh after sign out
+step 12 Open /dashboard directly while signed out
+step 13 Press browser Back button
+step 14 Stop halfway: type partial email
+step 15 Refresh mid-typing to reset form
+step 16 Second sign-in attempt: type demo email
+step 17 Second sign-in attempt: type password
+step 18 Second sign-in attempt with valid credentials
+step 19 Refresh after second sign in
+step 20 Switch to 390x844 phone viewport
+step 21 Open /login at 390px phone viewport
+[+52623ms] frame capture stopped (100 frames, 2 failed)
+[+52623ms] pending network responses settled
+[+52840ms] browser context closed
+[+53731ms] browser closed
+stitching 100 captured frames -> 378 frames @10fps -> video.mp4 (1280x720, ~37.8s)
+[+64908ms] video assembled (37800ms, 340KB)
+recording complete: 21 steps, 13 keyframes, 1 console lines, 20 network events, video 37800ms (340KB)
+=== Attempt 2/3: judging 7 claims with Step 5 (step-5) ===
+verdict: FAIL — 6/7 passed
+  C1 PASS       00:13, 00:15  Valid demo credentials demo@ledgerly.test / ledger123 sign in and land on /dashboard.
+  C2 PASS       00:15, 00:17  After sign-in, the dashboard displays "Welcome back, Demo User" and an available balance of $4,250.00.
+  C3 PASS       00:17, 00:35  Refreshing the dashboard keeps the signed-in session active.
+  C4 PASS       00:09  Invalid credentials show the inline error "Invalid email or password." and remain on /login.
+  C5 PASS       00:02, 00:04  Submitting an empty form shows inline errors "Email is required." and "Password is required." without sending a network request.
+  C6 PASS       00:19, 00:21, 00:22  The dashboard Sign out button returns to /login, and refreshing afterwards does not show the dashboard again.
+  C7 UNVERIFIED 00:37  At a 390px phone viewport, the login page has no horizontal scrolling and the form remains usable.
+  summary: The recording demonstrates successful demo login, the correct dashboard greeting and balance, session persistence, invalid and empty-form validation, and sign-out behavior. The 390px login page has no horizontal overflow, but the walkthrough never interacts with its form, so mobile usability remains unverified.
+fix instruction written: /home/hatch/workspace/proofloop/runs/demo/attempt-2/fix-instruction.md
+running fix command: node demo/apply-fix.js
+fix command succeeded (exit 0) -> fix-attempt-2.log
+
+=== Attempt 3/3: recording walkthrough ===
+starting app: node demo/app/server.js --port 4173 (cwd=/home/hatch/workspace/proofloop)
+[+831ms] app server ready
+launching Chromium (/opt/hatch/bin/hatch-chromium-sandbox) headless=true
+[+12796ms] browser launched (/opt/hatch/bin/hatch-chromium-sandbox)
+local bridge enabled for http://127.0.0.1:4173/** (loopback app served via Node fetch)
+step 01 Open /login at 1280x720
+step 02 Click Sign in with empty form
+step 03 Type valid demo email
+step 04 Type wrong password
+step 05 Click Sign in with wrong password
+step 06 Re-enter valid demo email
+step 07 Type correct demo password
+step 08 Click Sign in with valid credentials
+step 09 Refresh page to test session persistence
+step 10 Click Sign out on dashboard (if visible)
+step 11 Refresh after sign out
+step 12 Open /dashboard directly while signed out
+step 13 Press browser Back button
+step 14 Stop halfway: type partial email

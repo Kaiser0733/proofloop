@@ -1,0 +1,230 @@
+{
+  "name": "ledgerly-broken-login",
+  "description": "Adversarial walkthrough of the Ledgerly login flow: empty submit, wrong password, valid credentials, refresh persistence, optional sign out, signed-out guard, browser Back, stop-halfway refresh, second sign-in, and 390px phone viewport.",
+  "app": {
+    "url": "http://127.0.0.1:4173",
+    "readyPath": "/api/health",
+    "start": {
+      "command": "node demo/app/server.js --port 4173",
+      "cwd": ".",
+      "timeoutMs": 15000
+    }
+  },
+  "video": {
+    "mode": "frames",
+    "width": 1280,
+    "height": 720,
+    "fps": 10
+  },
+  "actions": [
+    {
+      "id": "open-login",
+      "label": "Open /login at 1280x720",
+      "type": "goto",
+      "path": "/login",
+      "checkpoint": "01-login"
+    },
+    {
+      "id": "empty-submit",
+      "label": "Click Sign in with empty form",
+      "type": "click",
+      "selector": "#submit",
+      "checkpoint": "02-empty-validation",
+      "settleMs": 200
+    },
+    {
+      "id": "type-email-valid",
+      "label": "Type valid demo email",
+      "type": "fill",
+      "selector": "#email",
+      "value": "demo@ledgerly.test",
+      "delayMs": 18
+    },
+    {
+      "id": "type-password-wrong",
+      "label": "Type wrong password",
+      "type": "fill",
+      "selector": "#password",
+      "value": "wrong-password",
+      "mask": true,
+      "delayMs": 18
+    },
+    {
+      "id": "invalid-submit",
+      "label": "Click Sign in with wrong password",
+      "type": "click",
+      "selector": "#submit",
+      "checkpoint": "03-invalid-credentials",
+      "settleMs": 250
+    },
+    {
+      "id": "type-email-valid-2",
+      "label": "Re-enter valid demo email",
+      "type": "fill",
+      "selector": "#email",
+      "value": "demo@ledgerly.test",
+      "delayMs": 14
+    },
+    {
+      "id": "type-password-valid",
+      "label": "Type correct demo password",
+      "type": "fill",
+      "selector": "#password",
+      "value": "ledger123",
+      "mask": true,
+      "delayMs": 18
+    },
+    {
+      "id": "valid-submit",
+      "label": "Click Sign in with valid credentials",
+      "type": "click",
+      "selector": "#submit",
+      "checkpoint": "04-after-valid-login",
+      "settleMs": 650
+    },
+    {
+      "id": "refresh-after-login",
+      "label": "Refresh page to test session persistence",
+      "type": "reload",
+      "checkpoint": "05-after-refresh",
+      "settleMs": 650
+    },
+    {
+      "id": "signout",
+      "label": "Click Sign out on dashboard (if visible)",
+      "type": "click",
+      "selector": "#signout",
+      "optional": true,
+      "checkpoint": "06-after-signout",
+      "settleMs": 450
+    },
+    {
+      "id": "refresh-after-signout",
+      "label": "Refresh after sign out",
+      "type": "reload",
+      "checkpoint": "07-after-signout-refresh",
+      "settleMs": 450
+    },
+    {
+      "id": "signed-out-guard",
+      "label": "Open /dashboard directly while signed out",
+      "type": "goto",
+      "path": "/dashboard",
+      "checkpoint": "08-dashboard-while-signed-out",
+      "settleMs": 500
+    },
+    {
+      "id": "browser-back",
+      "label": "Press browser Back button",
+      "type": "goBack",
+      "checkpoint": "09-after-back",
+      "settleMs": 400
+    },
+    {
+      "id": "type-partial-email",
+      "label": "Stop halfway: type partial email",
+      "type": "fill",
+      "selector": "#email",
+      "value": "demo@ledg",
+      "delayMs": 18
+    },
+    {
+      "id": "refresh-halfway",
+      "label": "Refresh mid-typing to reset form",
+      "type": "reload",
+      "checkpoint": "10-halfway-refresh",
+      "settleMs": 350
+    },
+    {
+      "id": "type-email-valid-3",
+      "label": "Second sign-in attempt: type demo email",
+      "type": "fill",
+      "selector": "#email",
+      "value": "demo@ledgerly.test",
+      "delayMs": 14
+    },
+    {
+      "id": "type-password-valid-2",
+      "label": "Second sign-in attempt: type password",
+      "type": "fill",
+      "selector": "#password",
+      "value": "ledger123",
+      "mask": true,
+      "delayMs": 18
+    },
+    {
+      "id": "valid-submit-2",
+      "label": "Second sign-in attempt with valid credentials",
+      "type": "click",
+      "selector": "#submit",
+      "checkpoint": "11-second-signin",
+      "settleMs": 600
+    },
+    {
+      "id": "refresh-second",
+      "label": "Refresh after second sign in",
+      "type": "reload",
+      "checkpoint": "12-second-signin-refresh",
+      "settleMs": 500
+    },
+    {
+      "id": "mobile-viewport",
+      "label": "Switch to 390x844 phone viewport",
+      "type": "setViewport",
+      "width": 390,
+      "height": 844,
+      "settleMs": 250
+    },
+    {
+      "id": "mobile-login",
+      "label": "Open /login at 390px phone viewport",
+      "type": "goto",
+      "path": "/login",
+      "checkpoint": "13-mobile-login",
+      "check": "no-horizontal-overflow",
+      "settleMs": 350
+    },
+    {
+      "id": "mobile-type-email",
+      "label": "Mobile 390px: type demo email",
+      "type": "fill",
+      "selector": "#email",
+      "value": "demo@ledgerly.test",
+      "delayMs": 12
+    },
+    {
+      "id": "mobile-type-password",
+      "label": "Mobile 390px: type demo password",
+      "type": "fill",
+      "selector": "#password",
+      "value": "ledger123",
+      "mask": true,
+      "delayMs": 12,
+      "checkpoint": "14-mobile-filled",
+      "settleMs": 120
+    },
+    {
+      "id": "mobile-submit",
+      "label": "Mobile 390px: Sign in with valid credentials",
+      "type": "click",
+      "selector": "#submit",
+      "checkpoint": "15-mobile-dashboard",
+      "settleMs": 600
+    }
+  ],
+  "judgeKeyframes": [
+    "empty-submit",
+    "invalid-submit",
+    "valid-submit",
+    "refresh-after-login",
+    "signout",
+    "refresh-after-signout",
+    "signed-out-guard",
+    "second-signin",
+    "refresh-second",
+    "mobile-login",
+    "mobile-type-password",
+    "mobile-submit"
+  ],
+  "judgeKeyframeLimit": 12
+}

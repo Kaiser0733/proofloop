@@ -1,0 +1,11 @@
+{
+  "name": "proofloop",
+  "description": "ProofLoop plugin for Step Code: verify agent done claims on web apps with video evidence.",
+  "plugins": [
+    {
+      "name": "proofloop",
+      "description": "Done is a claim, video is proof. Adversarial Playwright walkthrough + Step 5 per-claim video verdicts + fix loop + receipt page.",
+      "source": "."
+    }
+  ]
+}

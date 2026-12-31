@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ledgerly — Sign in</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236366f1'/%3E%3Cpath d='M9 17l4 4 10-10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+</head>
+<body data-page="login">
+  <div class="auth-shell">
+    <section class="promo-panel" aria-label="Product overview">
+      <div class="brand-mark">L</div>
+      <p class="eyebrow">LEDGERLY</p>
+      <h1 class="promo-title">Expense tracking that closes itself.</h1>
+      <p class="promo-sub">Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight.</p>
+      <ul class="promo-points">
+        <li><span class="dot"></span> Real-time balance across every card</li>
+        <li><span class="dot"></span> Receipt capture in one tap</li>
+        <li><span class="dot"></span> Month-end close in minutes, not days</li>
+      </ul>
+      <div class="promo-stat">
+        <span class="promo-stat-value">$1.2M</span>
+        <span class="promo-stat-label">expenses tracked by 340+ small teams this year</span>
+      </div>
+    </section>
+
+    <main class="auth-card">
+      <div class="auth-card-head">
+        <div class="brand-mark small">L</div>
+        <div>
+          <h2>Welcome back</h2>
+          <p class="muted">Sign in to your Ledgerly workspace</p>
+        </div>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" placeholder="you@company.com" aria-describedby="email-error" />
+          <p class="field-error" id="email-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" aria-describedby="password-error" />
+          <p class="field-error" id="password-error" role="alert"></p>
+        </div>
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+        <button id="submit" type="submit" class="btn-primary">Sign in</button>
+      </form>
+
+      <div class="demo-hint">
+        <strong>Demo account</strong>
+        <span>demo@ledgerly.test</span>
+        <span>ledger123</span>
+      </div>
+      <p class="auth-foot">© 2026 Ledgerly · Expense tracking for small teams</p>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="alert" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

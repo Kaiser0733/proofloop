@@ -1,0 +1,273 @@
+{
+  "schema": "proofloop.run.v1",
+  "runId": "pl-myb7w7bi-zv4q5",
+  "createdAt": "2026-12-31T07:03:17.262Z",
+  "finishedAt": "2026-12-31T07:05:03.664Z",
+  "scenario": "ledgerly-broken-login",
+  "scenarioPath": "/home/hatch/workspace/proofloop/demo/scenarios/broken-login.json",
+  "judge": {
+    "mode": "step-5",
+    "model": "step-5",
+    "mock": false
+  },
+  "maxLoops": 3,
+  "loopPolicy": "maxLoops is the maximum total verification attempts (initial verification + up to maxLoops-1 fix loops).",
+  "requestFile": "/home/hatch/workspace/proofloop/demo/scenarios/request.md",
+  "doneFile": "/home/hatch/workspace/proofloop/demo/scenarios/done-broken.md",
+  "videoMode": "frames",
+  "attempts": [
+    {
+      "attempt": 1,
+      "dir": "attempt-1",
+      "recordedAt": "2026-12-31T07:03:20.365Z",
+      "recordingMs": 20158,
+      "video": {
+        "mode": "frames+ffmpeg",
+        "width": 1280,
+        "height": 720,
+        "fps": 10,
+        "file": "video.mp4",
+        "durationMs": 20200,
+        "size": 162688,
+        "frameCount": 148,
+        "frameFailures": 1
+      },
+      "steps": 24,
+      "keyframes": 15,
+      "consoleErrors": 4,
+      "deadClicks": 0,
+      "judge": {
+        "mode": "step-5",
+        "model": "step-5",
+        "mock": false,
+        "latencyMs": 20056,
+        "apiLatencyMs": 20043,
+        "usage": {
+          "prompt_tokens": 34760,
+          "completion_tokens": 1700,
+          "total_tokens": 36460,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "responseId": "1dd8d3f0c1c41e877bb801e0a1cdb243.01a2cae989a67e61b9e893e315e93806",
+        "reasoningEffort": "medium",
+        "finishReason": "stop"
+      },
+      "overall": "fail",
+      "agent_claim_contradicted": true,
+      "summary": "The login remains broken: valid demo credentials receive a successful API response but trigger a client-side exception and the red error toast, never reaching /dashboard. Empty-form validation, invalid-credential handling, and the 390px layout work, but dashboard content, session persistence, and sign-out could not be demonstrated.",
+      "passCount": 3,
+      "failCount": 3,
+      "unverifiedCount": 1,
+      "claimVerdicts": [
+        {
+          "id": "C1",
+          "verdict": "fail",
+          "timestamps": [
+            "00:06",
+            "00:07",
+            "00:15",
+            "00:16",
+            "00:19",
+            "00:20"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "C2",
+          "verdict": "fail",
+          "timestamps": [
+            "00:07",
+            "00:16",
+            "00:20"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "C3",
+          "verdict": "fail",
+          "timestamps": [
+            "00:08",
+            "00:09",
+            "00:16",
+            "00:17"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "C4",
+          "verdict": "pass",
+          "timestamps": [
+            "00:04"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "C5",
+          "verdict": "pass",
+          "timestamps": [
+            "00:01",
+            "00:02"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "C6",
+          "verdict": "unverified",
+          "timestamps": [
+            "00:09"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "C7",
+          "verdict": "pass",
+          "timestamps": [
+            "00:17",
+            "00:18",
+            "00:19"
+          ],
+          "confidence": 1
+        }
+      ],
+      "receipt": "attempt-1/receipt/index.html",
+      "fixInstruction": "attempt-1/fix-instruction.md",
+      "fixCommand": {
+        "command": "node demo/apply-fix.js",
+        "exitCode": 0,
+        "signal": null,
+        "log": "fix-attempt-1.log"
+      }
+    },
+    {
+      "attempt": 2,
+      "dir": "attempt-2",
+      "recordedAt": "2026-12-31T07:04:10.100Z",
+      "recordingMs": 24808,
+      "video": {
+        "mode": "frames+ffmpeg",
+        "width": 1280,
+        "height": 720,
+        "fps": 10,
+        "file": "video.mp4",
+        "durationMs": 24900,
+        "size": 333393,
+        "frameCount": 154,
+        "frameFailures": 2
+      },
+      "steps": 24,
+      "keyframes": 15,
+      "consoleErrors": 1,
+      "deadClicks": 0,
+      "judge": {
+        "mode": "step-5",
+        "model": "step-5",
+        "mock": false,
+        "latencyMs": 21402,
+        "apiLatencyMs": 21396,
+        "usage": {
+          "prompt_tokens": 39690,
+          "completion_tokens": 1187,
+          "total_tokens": 40877,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "responseId": "e29db09b3eca1b304c7f5a737ae1a6d7.01a2caea58d576a09adbd49b67d7e842",
+        "reasoningEffort": "medium",
+        "finishReason": "stop"
+      },
+      "overall": "pass",
+      "agent_claim_contradicted": false,
+      "summary": "The walkthrough demonstrates all seven requested login behaviors, including successful authentication, session persistence, validation, sign-out, and mobile usability. The 401 response during the invalid-credentials test is expected and is accompanied by the exact required inline error. No page errors or dead clicks were recorded.",
+      "passCount": 7,
+      "failCount": 0,
+      "unverifiedCount": 0,
+      "claimVerdicts": [
+        {
+          "id": "C1",
+          "verdict": "pass",
+          "timestamps": [
+            "00:07",
+            "00:08"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "C2",
+          "verdict": "pass",
+          "timestamps": [
+            "00:08"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "C3",
+          "verdict": "pass",
+          "timestamps": [
+            "00:09",
+            "00:21"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "C4",
+          "verdict": "pass",
+          "timestamps": [
+            "00:05"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "C5",
+          "verdict": "pass",
+          "timestamps": [
+            "00:02"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "C6",
+          "verdict": "pass",
+          "timestamps": [
+            "00:10"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "C7",
+          "verdict": "pass",
+          "timestamps": [
+            "00:22",
+            "00:23",
+            "00:24"
+          ],
+          "confidence": 1
+        }
+      ],
+      "receipt": "attempt-2/receipt/index.html",
+      "fixInstruction": null,
+      "fixCommand": null
+    }
+  ],
+  "overall": "pass",
+  "finalAttempt": 2,
+  "finalReceipt": "final-receipt/index.html",
+  "fixLoopsUsed": 1,
+  "usage": {
+    "calls": 3,
+    "step5Calls": 3,
+    "mockCalls": 0,
+    "prompt_tokens": 75090,
+    "completion_tokens": 3333,
+    "total_tokens": 78423,
+    "latencyMs": 44555
+  }
+}

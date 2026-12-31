@@ -1,0 +1,23 @@
+{
+  "name": "proofloop",
+  "version": "0.1.0",
+  "description": "Done is a claim, video is proof. Step Code plugin that records adversarial browser proof and judges per-claim verdicts with Step 5.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "proofloop": "bin/proofloop.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node demo/reset.js && node bin/proofloop.js verify --scenario demo/scenarios/broken-login.json --request-file demo/scenarios/request.md --done-file demo/scenarios/done-broken.md --judge step-5 --max-loops 3 --fix-cmd \"node demo/apply-fix.js\" --out runs/demo --force",
+    "demo:mock": "node demo/reset.js && node bin/proofloop.js verify --scenario demo/scenarios/broken-login.json --request-file demo/scenarios/request.md --done-file demo/scenarios/done-broken.md --judge mock --mock-outcomes fail,pass --fix-cmd \"node demo/apply-fix.js\" --out runs/mock-demo --force",
+    "record-demo": "node bin/proofloop.js record --scenario demo/scenarios/broken-login.json --out runs/recording-only",
+    "package:plugin": "python3 scripts/build-plugin-zip.py"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright": "^1.66.1"
+  }
+}

@@ -1,0 +1,26 @@
+
+> proofloop@0.1.0 test
+> node --test test/*.test.js
+
+✔ extractJson handles raw JSON, fences, and prose (5.097556ms)
+✔ normalizeClaims renumbers ids and dedupes (3.709804ms)
+✔ mock extractor prefers bullet claims over intro prose (0.905328ms)
+✔ normalizeVerdict enforces per-claim contract and normalizes overall (2.268814ms)
+✔ normalizeVerdict marks omitted claims unverified and overall fail (0.434982ms)
+✔ mockJudge honors failIds and returns a consistent verdict (1.216535ms)
+✔ normalizeTimestampValue formats seconds, ms and MM:SS (0.438238ms)
+✔ buildFixInstruction includes failed claims and loop policy (1.33343ms)
+✔ parseArgs and helpers (3.668673ms)
+✔ resolveStepConfig defaults and never embeds a key (1.25356ms)
+✔ stitchFramesToMp4 produces CFR video matching requested duration (1787.353154ms)
+✔ generateReceipt creates static page with video, claims, timestamps and mock banner (84.856923ms)
+✔ buildJudgeMessages places video before text and includes keyframes (3.230797ms)
+✔ extractClaims and judgeEvidence send documented StepFun request shape and parse verdicts (389.238378ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4987.124429

@@ -1,0 +1,128 @@
+{
+  "schema": "proofloop.usage.v1",
+  "runId": "pl-myb7w7bi-zv4q5",
+  "judgeMode": "step-5",
+  "mock": false,
+  "totals": {
+    "calls": 3,
+    "step5Calls": 3,
+    "mockCalls": 0,
+    "prompt_tokens": 75090,
+    "completion_tokens": 3333,
+    "total_tokens": 78423,
+    "latencyMs": 44555
+  },
+  "calls": [
+    {
+      "call": "claims",
+      "attempt": null,
+      "provider": "stepfun",
+      "mode": "step-5",
+      "model": "step-5",
+      "mock": false,
+      "latencyMs": 3097,
+      "apiLatencyMs": 3097,
+      "usage": {
+        "prompt_tokens": 640,
+        "completion_tokens": 446,
+        "total_tokens": 1086,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "responseId": "ce8def8ecc383e7c205b59af2dafbde8.01a2cae9062a70489bc8fc62495ec995",
+      "reasoningEffort": "low",
+      "responseChars": 1959,
+      "reasoningChars": 0,
+      "request": {
+        "model": "step-5",
+        "response_format": {
+          "type": "json_object"
+        },
+        "temperature": 0.1,
+        "max_tokens": 4096,
+        "reasoning_effort": "low",
+        "messageCount": 2,
+        "videoIncluded": false,
+        "keyframeCount": 0
+      }
+    },
+    {
+      "call": "judge",
+      "attempt": 1,
+      "provider": "stepfun",
+      "mode": "step-5",
+      "model": "step-5",
+      "mock": false,
+      "latencyMs": 20056,
+      "apiLatencyMs": 20043,
+      "usage": {
+        "prompt_tokens": 34760,
+        "completion_tokens": 1700,
+        "total_tokens": 36460,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "responseId": "1dd8d3f0c1c41e877bb801e0a1cdb243.01a2cae989a67e61b9e893e315e93806",
+      "reasoningEffort": "medium",
+      "responseChars": 7282,
+      "reasoningChars": 0,
+      "request": {
+        "model": "step-5",
+        "response_format": {
+          "type": "json_object"
+        },
+        "temperature": 0.1,
+        "max_tokens": 16384,
+        "reasoning_effort": "medium",
+        "messageCount": 2,
+        "videoIncluded": true,
+        "keyframeCount": 12
+      }
+    },
+    {
+      "call": "judge",
+      "attempt": 2,
+      "provider": "stepfun",
+      "mode": "step-5",
+      "model": "step-5",
+      "mock": false,
+      "latencyMs": 21402,
+      "apiLatencyMs": 21396,
+      "usage": {
+        "prompt_tokens": 39690,
+        "completion_tokens": 1187,
+        "total_tokens": 40877,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "responseId": "e29db09b3eca1b304c7f5a737ae1a6d7.01a2caea58d576a09adbd49b67d7e842",
+      "reasoningEffort": "medium",
+      "responseChars": 4949,
+      "reasoningChars": 0,
+      "request": {
+        "model": "step-5",
+        "response_format": {
+          "type": "json_object"
+        },
+        "temperature": 0.1,
+        "max_tokens": 16384,
+        "reasoning_effort": "medium",
+        "messageCount": 2,
+        "videoIncluded": true,
+        "keyframeCount": 12
+      }
+    }
+  ]
+}

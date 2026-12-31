@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ledgerly — Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236366f1'/%3E%3Cpath d='M9 17l4 4 10-10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+</head>
+<body data-page="dashboard">
+  <header class="dash-header">
+    <div class="dash-brand">
+      <div class="brand-mark small">L</div>
+      <span class="dash-brand-name">Ledgerly</span>
+    </div>
+    <div class="dash-user">
+      <span id="user-chip" class="user-chip">Signed in</span>
+      <button id="signout" type="button" class="btn-ghost">Sign out</button>
+    </div>
+  </header>
+
+  <main class="dash-main">
+    <section class="dash-greeting">
+      <p class="eyebrow">OVERVIEW</p>
+      <h1 id="welcome">Welcome back</h1>
+      <p class="muted">Here is where your money moved this week.</p>
+    </section>
+
+    <section class="dash-grid">
+      <article class="metric-card balance-card">
+        <p class="metric-label">Available balance</p>
+        <p class="metric-value" id="balance">—</p>
+        <p class="metric-meta" id="plan-line">Loading account…</p>
+      </article>
+      <article class="metric-card">
+        <p class="metric-label">This month's spend</p>
+        <p class="metric-value small" id="spend">—</p>
+        <p class="metric-meta">Across 4 tracked transactions</p>
+      </article>
+      <article class="metric-card">
+        <p class="metric-label">Receipts matched</p>
+        <p class="metric-value small">98%</p>
+        <p class="metric-meta">Auto-matched to card spend</p>
+      </article>
+    </section>
+
+    <section class="tx-card">
+      <div class="tx-head">
+        <h2>Recent activity</h2>
+        <span class="pill" id="session-pill">Session active</span>
+      </div>
+      <ul id="transactions" class="tx-list">
+        <li class="tx-empty">Loading transactions…</li>
+      </ul>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="alert" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

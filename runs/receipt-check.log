@@ -1,0 +1,17 @@
+{
+  "info": {
+    "title": "ProofLoop receipt — PASS — ledgerly-broken-login",
+    "h1": "Every claim verified on video.",
+    "video": {
+      "src": null,
+      "readyState": 4,
+      "duration": 24.9
+    },
+    "imgs": 15,
+    "brokenImgs": [],
+    "passBadges": 9,
+    "hasFixSection": false,
+    "bodyChars": 11477
+  },
+  "errors": []
+}

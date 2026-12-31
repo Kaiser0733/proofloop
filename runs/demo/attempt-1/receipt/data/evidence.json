@@ -1,0 +1,1351 @@
+{
+  "schema": "proofloop.evidence.v1",
+  "runId": "pl-myb7w7bi-zv4q5",
+  "scenario": "ledgerly-broken-login",
+  "scenarioDescription": "Adversarial walkthrough of the Ledgerly login flow: empty submit, wrong password, valid credentials, refresh persistence, optional sign out, signed-out guard, browser Back, stop-halfway refresh, second sign-in, and 390px phone viewport.",
+  "appUrl": "http://127.0.0.1:4173",
+  "startedAt": "2026-12-31T07:03:20.365Z",
+  "durationMs": 20158,
+  "video": {
+    "mode": "frames+ffmpeg",
+    "width": 1280,
+    "height": 720,
+    "fps": 10,
+    "file": "video.mp4",
+    "durationMs": 20200,
+    "size": 162688,
+    "frameCount": 148,
+    "frameFailures": 1
+  },
+  "browser": {
+    "version": "158.0.8127.123",
+    "executablePath": "/opt/hatch/bin/hatch-chromium-sandbox",
+    "headless": true,
+    "localBridge": true
+  },
+  "steps": [
+    {
+      "index": 1,
+      "id": "open-login",
+      "label": "Open /login at 1280x720",
+      "action": {
+        "type": "goto",
+        "path": "/login"
+      },
+      "tMs": 0,
+      "endedAtMs": 884,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:00.6 · ledgerly-broken-login",
+        "visibleTextLength": 512,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "BODY"
+      },
+      "screenshot": "screenshots/01-login.jpg",
+      "note": null,
+      "result": {
+        "finalUrl": "http://127.0.0.1:4173/login",
+        "status": 200
+      },
+      "error": null,
+      "durationMs": 964
+    },
+    {
+      "index": 2,
+      "id": "empty-submit",
+      "label": "Click Sign in with empty form",
+      "action": {
+        "type": "click",
+        "selector": "#submit"
+      },
+      "tMs": 964,
+      "endedAtMs": 1909,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Email is required. Password Password is required. Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:01.5 · ledgerly-broken-login",
+        "visibleTextLength": 553,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "submit"
+      },
+      "screenshot": "screenshots/02-empty-validation.jpg",
+      "note": null,
+      "result": {
+        "clicked": true,
+        "clickedAtMs": 1146,
+        "urlBefore": "http://127.0.0.1:4173/login",
+        "urlAfter": "http://127.0.0.1:4173/login",
+        "urlChanged": false,
+        "mutations": 34,
+        "networkEvents": 0,
+        "newConsoleErrors": 0,
+        "newPageErrors": 0,
+        "textChanged": true,
+        "deadClick": false
+      },
+      "error": null,
+      "durationMs": 1029
+    },
+    {
+      "index": 3,
+      "id": "type-email-valid",
+      "label": "Type valid demo email",
+      "action": {
+        "type": "fill",
+        "selector": "#email",
+        "value": "demo@ledgerly.test"
+      },
+      "tMs": 1993,
+      "endedAtMs": 2807,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Password Password is required. Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:02.4 · ledgerly-broken-login",
+        "visibleTextLength": 534,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "email"
+      },
+      "screenshot": null,
+      "note": null,
+      "result": {
+        "filled": true,
+        "masked": false,
+        "length": 18
+      },
+      "error": null,
+      "durationMs": 816
+    },
+    {
+      "index": 4,
+      "id": "type-password-wrong",
+      "label": "Type wrong password",
+      "action": {
+        "type": "fill",
+        "selector": "#password",
+        "value": "••••••••"
+      },
+      "tMs": 2809,
+      "endedAtMs": 3600,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:03.3 · ledgerly-broken-login",
+        "visibleTextLength": 512,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "password"
+      },
+      "screenshot": null,
+      "note": null,
+      "result": {
+        "filled": true,
+        "masked": true,
+        "length": 14
+      },
+      "error": null,
+      "durationMs": 813
+    },
+    {
+      "index": 5,
+      "id": "invalid-submit",
+      "label": "Click Sign in with wrong password",
+      "action": {
+        "type": "click",
+        "selector": "#submit"
+      },
+      "tMs": 3623,
+      "endedAtMs": 4481,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Password Invalid email or password. Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:04.2 · ledgerly-broken-login",
+        "visibleTextLength": 539,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "BODY"
+      },
+      "screenshot": "screenshots/03-invalid-credentials.jpg",
+      "note": null,
+      "result": {
+        "clicked": true,
+        "clickedAtMs": 3663,
+        "urlBefore": "http://127.0.0.1:4173/login",
+        "urlAfter": "http://127.0.0.1:4173/login",
+        "urlChanged": false,
+        "mutations": 33,
+        "networkEvents": 1,
+        "newConsoleErrors": 1,
+        "newPageErrors": 0,
+        "textChanged": true,
+        "deadClick": false
+      },
+      "error": null,
+      "durationMs": 1097
+    },
+    {
+      "index": 6,
+      "id": "type-email-valid-2",
+      "label": "Re-enter valid demo email",
+      "action": {
+        "type": "fill",
+        "selector": "#email",
+        "value": "demo@ledgerly.test"
+      },
+      "tMs": 4720,
+      "endedAtMs": 5588,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:05.1 · ledgerly-broken-login",
+        "visibleTextLength": 512,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "email"
+      },
+      "screenshot": null,
+      "note": null,
+      "result": {
+        "filled": true,
+        "masked": false,
+        "length": 18
+      },
+      "error": null,
+      "durationMs": 871
+    },
+    {
+      "index": 7,
+      "id": "type-password-valid",
+      "label": "Type correct demo password",
+      "action": {
+        "type": "fill",
+        "selector": "#password",
+        "value": "••••••••"
+      },
+      "tMs": 5591,
+      "endedAtMs": 6252,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:06.0 · ledgerly-broken-login",
+        "visibleTextLength": 512,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "password"
+      },
+      "screenshot": null,
+      "note": null,
+      "result": {
+        "filled": true,
+        "masked": true,
+        "length": 9
+      },
+      "error": null,
+      "durationMs": 663
+    },
+    {
+      "index": 8,
+      "id": "valid-submit",
+      "label": "Click Sign in with valid credentials",
+      "action": {
+        "type": "click",
+        "selector": "#submit"
+      },
+      "tMs": 6254,
+      "endedAtMs": 7451,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams Something went wrong. Please try again. ● PROOFLOOP 00:07.4 · ledgerly-broken-login",
+        "visibleTextLength": 552,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "BODY"
+      },
+      "screenshot": "screenshots/04-after-valid-login.jpg",
+      "note": null,
+      "result": {
+        "clicked": true,
+        "clickedAtMs": 6282,
+        "urlBefore": "http://127.0.0.1:4173/login",
+        "urlAfter": "http://127.0.0.1:4173/login",
+        "urlChanged": false,
+        "mutations": 26,
+        "networkEvents": 1,
+        "newConsoleErrors": 1,
+        "newPageErrors": 0,
+        "textChanged": true,
+        "deadClick": false
+      },
+      "error": null,
+      "durationMs": 1449
+    },
+    {
+      "index": 9,
+      "id": "refresh-after-login",
+      "label": "Refresh page to test session persistence",
+      "action": {
+        "type": "reload"
+      },
+      "tMs": 7704,
+      "endedAtMs": 8568,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:08.4 · ledgerly-broken-login",
+        "visibleTextLength": 512,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "BODY"
+      },
+      "screenshot": "screenshots/05-after-refresh.jpg",
+      "note": null,
+      "result": {
+        "finalUrl": "http://127.0.0.1:4173/login",
+        "status": 200
+      },
+      "error": null,
+      "durationMs": 953
+    },
+    {
+      "index": 10,
+      "id": "signout",
+      "label": "Click Sign out on dashboard (if visible)",
+      "action": {
+        "type": "click",
+        "selector": "#signout",
+        "optional": true
+      },
+      "tMs": 8657,
+      "endedAtMs": 8717,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:08.6 · Click Sign out on dashboard (if visible)",
+        "visibleTextLength": 531,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "BODY"
+      },
+      "screenshot": "screenshots/06-after-signout.jpg",
+      "note": "Optional click target was absent in this app state.",
+      "result": {
+        "clicked": false,
+        "skipped": true,
+        "reason": "selector not found or not visible"
+      },
+      "error": null,
+      "durationMs": 193
+    },
+    {
+      "index": 11,
+      "id": "refresh-after-signout",
+      "label": "Refresh after sign out",
+      "action": {
+        "type": "reload"
+      },
+      "tMs": 8850,
+      "endedAtMs": 9376,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:09.0 · ledgerly-broken-login",
+        "visibleTextLength": 512,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "BODY"
+      },
+      "screenshot": "screenshots/07-after-signout-refresh.jpg",
+      "note": null,
+      "result": {
+        "finalUrl": "http://127.0.0.1:4173/login",
+        "status": 200
+      },
+      "error": null,
+      "durationMs": 613
+    },
+    {
+      "index": 12,
+      "id": "signed-out-guard",
+      "label": "Open /dashboard directly while signed out",
+      "action": {
+        "type": "goto",
+        "path": "/dashboard"
+      },
+      "tMs": 9463,
+      "endedAtMs": 10182,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams",
+        "visibleTextLength": 468,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "BODY"
+      },
+      "screenshot": "screenshots/08-dashboard-while-signed-out.jpg",
+      "note": null,
+      "result": {
+        "finalUrl": "http://127.0.0.1:4173/login",
+        "status": 200
+      },
+      "error": null,
+      "durationMs": 2577
+    },
+    {
+      "index": 13,
+      "id": "browser-back",
+      "label": "Press browser Back button",
+      "action": {
+        "type": "goBack"
+      },
+      "tMs": 12041,
+      "endedAtMs": 12505,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams",
+        "visibleTextLength": 468,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "BODY"
+      },
+      "screenshot": "screenshots/09-after-back.jpg",
+      "note": null,
+      "result": {
+        "wentBack": true,
+        "finalUrl": "http://127.0.0.1:4173/login",
+        "status": 200
+      },
+      "error": null,
+      "durationMs": 589
+    },
+    {
+      "index": 14,
+      "id": "type-partial-email",
+      "label": "Stop halfway: type partial email",
+      "action": {
+        "type": "fill",
+        "selector": "#email",
+        "value": "demo@ledg"
+      },
+      "tMs": 12630,
+      "endedAtMs": 13252,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:12.9 · ledgerly-broken-login",
+        "visibleTextLength": 512,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "email"
+      },
+      "screenshot": null,
+      "note": null,
+      "result": {
+        "filled": true,
+        "masked": false,
+        "length": 9
+      },
+      "error": null,
+      "durationMs": 625
+    },
+    {
+      "index": 15,
+      "id": "refresh-halfway",
+      "label": "Refresh mid-typing to reset form",
+      "action": {
+        "type": "reload"
+      },
+      "tMs": 13255,
+      "endedAtMs": 13661,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:13.4 · ledgerly-broken-login",
+        "visibleTextLength": 512,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "BODY"
+      },
+      "screenshot": "screenshots/10-halfway-refresh.jpg",
+      "note": null,
+      "result": {
+        "finalUrl": "http://127.0.0.1:4173/login",
+        "status": 200
+      },
+      "error": null,
+      "durationMs": 469
+    },
+    {
+      "index": 16,
+      "id": "type-email-valid-3",
+      "label": "Second sign-in attempt: type demo email",
+      "action": {
+        "type": "fill",
+        "selector": "#email",
+        "value": "demo@ledgerly.test"
+      },
+      "tMs": 13724,
+      "endedAtMs": 14432,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:14.2 · ledgerly-broken-login",
+        "visibleTextLength": 512,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "email"
+      },
+      "screenshot": null,
+      "note": null,
+      "result": {
+        "filled": true,
+        "masked": false,
+        "length": 18
+      },
+      "error": null,
+      "durationMs": 713
+    },
+    {
+      "index": 17,
+      "id": "type-password-valid-2",
+      "label": "Second sign-in attempt: type password",
+      "action": {
+        "type": "fill",
+        "selector": "#password",
+        "value": "••••••••"
+      },
+      "tMs": 14437,
+      "endedAtMs": 14935,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:14.6 · ledgerly-broken-login",
+        "visibleTextLength": 512,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "password"
+      },
+      "screenshot": null,
+      "note": null,
+      "result": {
+        "filled": true,
+        "masked": true,
+        "length": 9
+      },
+      "error": null,
+      "durationMs": 500
+    },
+    {
+      "index": 18,
+      "id": "valid-submit-2",
+      "label": "Second sign-in attempt with valid credentials",
+      "action": {
+        "type": "click",
+        "selector": "#submit"
+      },
+      "tMs": 14938,
+      "endedAtMs": 16118,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams Something went wrong. Please try again. ● PROOFLOOP 00:15.9 · ledgerly-broken-login",
+        "visibleTextLength": 552,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "BODY"
+      },
+      "screenshot": "screenshots/11-second-signin.jpg",
+      "note": null,
+      "result": {
+        "clicked": true,
+        "clickedAtMs": 14995,
+        "urlBefore": "http://127.0.0.1:4173/login",
+        "urlAfter": "http://127.0.0.1:4173/login",
+        "urlChanged": false,
+        "mutations": 37,
+        "networkEvents": 1,
+        "newConsoleErrors": 1,
+        "newPageErrors": 0,
+        "textChanged": true,
+        "deadClick": false
+      },
+      "error": null,
+      "durationMs": 1271
+    },
+    {
+      "index": 19,
+      "id": "refresh-second",
+      "label": "Refresh after second sign in",
+      "action": {
+        "type": "reload"
+      },
+      "tMs": 16210,
+      "endedAtMs": 16794,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L LEDGERLY Expense tracking that closes itself. Ledgerly gives small teams one clean view of spend, payouts, and receipts — no spreadsheets in sight. Real-time balance across every card Receipt capture in one tap Month-end close in minutes, not days $1.2M expenses tracked by 340+ small teams this year L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:16.3 · ledgerly-broken-login",
+        "visibleTextLength": 512,
+        "scrollWidth": 1280,
+        "scrollHeight": 720,
+        "clientWidth": 1280,
+        "innerWidth": 1280,
+        "innerHeight": 720,
+        "horizontalOverflow": false,
+        "activeElement": "BODY"
+      },
+      "screenshot": "screenshots/12-second-signin-refresh.jpg",
+      "note": null,
+      "result": {
+        "finalUrl": "http://127.0.0.1:4173/login",
+        "status": 200
+      },
+      "error": null,
+      "durationMs": 701
+    },
+    {
+      "index": 20,
+      "id": "mobile-viewport",
+      "label": "Switch to 390x844 phone viewport",
+      "action": {
+        "type": "setViewport",
+        "width": 390,
+        "height": 844
+      },
+      "tMs": 16911,
+      "endedAtMs": 17178,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:16.9 · Switch to 390x844 phone viewport",
+        "visibleTextLength": 220,
+        "scrollWidth": 390,
+        "scrollHeight": 844,
+        "clientWidth": 390,
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "horizontalOverflow": false,
+        "activeElement": "BODY"
+      },
+      "screenshot": null,
+      "note": null,
+      "result": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      "error": null,
+      "durationMs": 270
+    },
+    {
+      "index": 21,
+      "id": "mobile-login",
+      "label": "Open /login at 390px phone viewport",
+      "action": {
+        "type": "goto",
+        "path": "/login",
+        "check": "no-horizontal-overflow"
+      },
+      "tMs": 17181,
+      "endedAtMs": 17636,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:17.6 · ledgerly-broken-login",
+        "visibleTextLength": 209,
+        "scrollWidth": 390,
+        "scrollHeight": 844,
+        "clientWidth": 390,
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "horizontalOverflow": false,
+        "activeElement": "BODY"
+      },
+      "screenshot": "screenshots/13-mobile-login.jpg",
+      "note": null,
+      "result": {
+        "finalUrl": "http://127.0.0.1:4173/login",
+        "status": 200
+      },
+      "error": null,
+      "durationMs": 536
+    },
+    {
+      "index": 22,
+      "id": "mobile-type-email",
+      "label": "Mobile 390px: type demo email",
+      "action": {
+        "type": "fill",
+        "selector": "#email",
+        "value": "demo@ledgerly.test"
+      },
+      "tMs": 17718,
+      "endedAtMs": 18247,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:18.1 · ledgerly-broken-login",
+        "visibleTextLength": 209,
+        "scrollWidth": 390,
+        "scrollHeight": 844,
+        "clientWidth": 390,
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "horizontalOverflow": false,
+        "activeElement": "email"
+      },
+      "screenshot": null,
+      "note": null,
+      "result": {
+        "filled": true,
+        "masked": false,
+        "length": 18
+      },
+      "error": null,
+      "durationMs": 531
+    },
+    {
+      "index": 23,
+      "id": "mobile-type-password",
+      "label": "Mobile 390px: type demo password",
+      "action": {
+        "type": "fill",
+        "selector": "#password",
+        "value": "••••••••"
+      },
+      "tMs": 18250,
+      "endedAtMs": 18589,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams ● PROOFLOOP 00:18.5 · ledgerly-broken-login",
+        "visibleTextLength": 209,
+        "scrollWidth": 390,
+        "scrollHeight": 844,
+        "clientWidth": 390,
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "horizontalOverflow": false,
+        "activeElement": "password"
+      },
+      "screenshot": "screenshots/14-mobile-filled.jpg",
+      "note": null,
+      "result": {
+        "filled": true,
+        "masked": true,
+        "length": 9
+      },
+      "error": null,
+      "durationMs": 370
+    },
+    {
+      "index": 24,
+      "id": "mobile-submit",
+      "label": "Mobile 390px: Sign in with valid credentials",
+      "action": {
+        "type": "click",
+        "selector": "#submit"
+      },
+      "tMs": 18620,
+      "endedAtMs": 19806,
+      "url": "http://127.0.0.1:4173/login",
+      "title": "Ledgerly — Sign in",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dom": {
+        "url": "http://127.0.0.1:4173/login",
+        "title": "Ledgerly — Sign in",
+        "visibleText": "L Welcome back Sign in to your Ledgerly workspace Email Password Sign in Demo account demo@ledgerly.test ledger123 © 2026 Ledgerly · Expense tracking for small teams Something went wrong. Please try again. ● PROOFLOOP 00:19.7 · ledgerly-broken-login",
+        "visibleTextLength": 249,
+        "scrollWidth": 390,
+        "scrollHeight": 844,
+        "clientWidth": 390,
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "horizontalOverflow": false,
+        "activeElement": "BODY"
+      },
+      "screenshot": "screenshots/15-mobile-dashboard.jpg",
+      "note": null,
+      "result": {
+        "clicked": true,
+        "clickedAtMs": 18681,
+        "urlBefore": "http://127.0.0.1:4173/login",
+        "urlAfter": "http://127.0.0.1:4173/login",
+        "urlChanged": false,
+        "mutations": 36,
+        "networkEvents": 1,
+        "newConsoleErrors": 1,
+        "newPageErrors": 0,
+        "textChanged": true,
+        "deadClick": false
+      },
+      "error": null,
+      "durationMs": 1220
+    }
+  ],
+  "keyframes": [
+    {
+      "id": "K1",
+      "stepId": "open-login",
+      "label": "Open /login at 1280x720",
+      "tMs": 904,
+      "file": "screenshots/01-login.jpg"
+    },
+    {
+      "id": "K2",
+      "stepId": "empty-submit",
+      "label": "Click Sign in with empty form",
+      "tMs": 1912,
+      "file": "screenshots/02-empty-validation.jpg"
+    },
+    {
+      "id": "K3",
+      "stepId": "invalid-submit",
+      "label": "Click Sign in with wrong password",
+      "tMs": 4484,
+      "file": "screenshots/03-invalid-credentials.jpg"
+    },
+    {
+      "id": "K4",
+      "stepId": "valid-submit",
+      "label": "Click Sign in with valid credentials",
+      "tMs": 7483,
+      "file": "screenshots/04-after-valid-login.jpg"
+    },
+    {
+      "id": "K5",
+      "stepId": "refresh-after-login",
+      "label": "Refresh page to test session persistence",
+      "tMs": 8572,
+      "file": "screenshots/05-after-refresh.jpg"
+    },
+    {
+      "id": "K6",
+      "stepId": "signout",
+      "label": "Click Sign out on dashboard (if visible)",
+      "tMs": 8720,
+      "file": "screenshots/06-after-signout.jpg"
+    },
+    {
+      "id": "K7",
+      "stepId": "refresh-after-signout",
+      "label": "Refresh after sign out",
+      "tMs": 9379,
+      "file": "screenshots/07-after-signout-refresh.jpg"
+    },
+    {
+      "id": "K8",
+      "stepId": "signed-out-guard",
+      "label": "Open /dashboard directly while signed out",
+      "tMs": 10188,
+      "file": "screenshots/08-dashboard-while-signed-out.jpg"
+    },
+    {
+      "id": "K9",
+      "stepId": "browser-back",
+      "label": "Press browser Back button",
+      "tMs": 12511,
+      "file": "screenshots/09-after-back.jpg"
+    },
+    {
+      "id": "K10",
+      "stepId": "refresh-halfway",
+      "label": "Refresh mid-typing to reset form",
+      "tMs": 13669,
+      "file": "screenshots/10-halfway-refresh.jpg"
+    },
+    {
+      "id": "K11",
+      "stepId": "valid-submit-2",
+      "label": "Second sign-in attempt with valid credentials",
+      "tMs": 16121,
+      "file": "screenshots/11-second-signin.jpg"
+    },
+    {
+      "id": "K12",
+      "stepId": "refresh-second",
+      "label": "Refresh after second sign in",
+      "tMs": 16797,
+      "file": "screenshots/12-second-signin-refresh.jpg"
+    },
+    {
+      "id": "K13",
+      "stepId": "mobile-login",
+      "label": "Open /login at 390px phone viewport",
+      "tMs": 17644,
+      "file": "screenshots/13-mobile-login.jpg"
+    },
+    {
+      "id": "K14",
+      "stepId": "mobile-type-password",
+      "label": "Mobile 390px: type demo password",
+      "tMs": 18592,
+      "file": "screenshots/14-mobile-filled.jpg"
+    },
+    {
+      "id": "K15",
+      "stepId": "mobile-submit",
+      "label": "Mobile 390px: Sign in with valid credentials",
+      "tMs": 19808,
+      "file": "screenshots/15-mobile-dashboard.jpg"
+    }
+  ],
+  "console": [
+    {
+      "tMs": 3789,
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "location": {
+        "url": "http://127.0.0.1:4173/api/login",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "tMs": 6338,
+      "type": "error",
+      "text": "Login failed: TypeError: Cannot read properties of undefined (reading 'split')\n    at HTMLFormElement.<anonymous> (http://127.0.0.1:4173/app.js:121:38)",
+      "location": {
+        "url": "http://127.0.0.1:4173/app.js",
+        "line": 125,
+        "column": 16,
+        "lineNumber": 125,
+        "columnNumber": 16
+      }
+    },
+    {
+      "tMs": 15065,
+      "type": "error",
+      "text": "Login failed: TypeError: Cannot read properties of undefined (reading 'split')\n    at HTMLFormElement.<anonymous> (http://127.0.0.1:4173/app.js:121:38)",
+      "location": {
+        "url": "http://127.0.0.1:4173/app.js",
+        "line": 125,
+        "column": 16,
+        "lineNumber": 125,
+        "columnNumber": 16
+      }
+    },
+    {
+      "tMs": 18749,
+      "type": "error",
+      "text": "Login failed: TypeError: Cannot read properties of undefined (reading 'split')\n    at HTMLFormElement.<anonymous> (http://127.0.0.1:4173/app.js:121:38)",
+      "location": {
+        "url": "http://127.0.0.1:4173/app.js",
+        "line": 125,
+        "column": 16,
+        "lineNumber": 125,
+        "columnNumber": 16
+      }
+    }
+  ],
+  "pageErrors": [],
+  "network": [
+    {
+      "tMs": 82,
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/login",
+      "path": "/login",
+      "resourceType": "document",
+      "status": 200,
+      "ok": true,
+      "failure": null,
+      "durationMs": 47,
+      "requestBody": null,
+      "responseBody": null
+    },
+    {
+      "tMs": 3751,
+      "method": "POST",
+      "url": "http://127.0.0.1:4173/api/login",
+      "path": "/api/login",
+      "resourceType": "fetch",
+      "status": 401,
+      "ok": false,
+      "failure": null,
+      "durationMs": 43,
+      "requestBody": "{\"email\":\"demo@ledgerly.test\",\"password\":\"<redacted:14chars>\"}",
+      "responseBody": "{\"error\":\"Invalid email or password.\"}"
+    },
+    {
+      "tMs": 6324,
+      "method": "POST",
+      "url": "http://127.0.0.1:4173/api/login",
+      "path": "/api/login",
+      "resourceType": "fetch",
+      "status": 200,
+      "ok": true,
+      "failure": null,
+      "durationMs": 62,
+      "requestBody": "{\"email\":\"demo@ledgerly.test\",\"password\":\"<redacted:9chars>\"}",
+      "responseBody": "{\"ok\":true,\"user\":{\"email\":\"demo@ledgerly.test\",\"name\":\"Demo User\",\"plan\":\"Pro\"}}"
+    },
+    {
+      "tMs": 7728,
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/login",
+      "path": "/login",
+      "resourceType": "document",
+      "status": 200,
+      "ok": true,
+      "failure": null,
+      "durationMs": 68,
+      "requestBody": null,
+      "responseBody": null
+    },
+    {
+      "tMs": 8867,
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/login",
+      "path": "/login",
+      "resourceType": "document",
+      "status": 200,
+      "ok": true,
+      "failure": null,
+      "durationMs": 15,
+      "requestBody": null,
+      "responseBody": null
+    },
+    {
+      "tMs": 9474,
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/dashboard",
+      "path": "/dashboard",
+      "resourceType": "document",
+      "status": 200,
+      "ok": true,
+      "failure": null,
+      "durationMs": 10,
+      "requestBody": null,
+      "responseBody": null
+    },
+    {
+      "tMs": 9536,
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/login",
+      "path": "/login",
+      "resourceType": "document",
+      "status": 200,
+      "ok": true,
+      "failure": null,
+      "durationMs": 7,
+      "requestBody": null,
+      "responseBody": null
+    },
+    {
+      "tMs": 12051,
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/login",
+      "path": "/login",
+      "resourceType": "document",
+      "status": 200,
+      "ok": true,
+      "failure": null,
+      "durationMs": 8,
+      "requestBody": null,
+      "responseBody": null
+    },
+    {
+      "tMs": 13265,
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/login",
+      "path": "/login",
+      "resourceType": "document",
+      "status": 200,
+      "ok": true,
+      "failure": null,
+      "durationMs": 6,
+      "requestBody": null,
+      "responseBody": null
+    },
+    {
+      "tMs": 15052,
+      "method": "POST",
+      "url": "http://127.0.0.1:4173/api/login",
+      "path": "/api/login",
+      "resourceType": "fetch",
+      "status": 200,
+      "ok": true,
+      "failure": null,
+      "durationMs": 15,
+      "requestBody": "{\"email\":\"demo@ledgerly.test\",\"password\":\"<redacted:9chars>\"}",
+      "responseBody": "{\"ok\":true,\"user\":{\"email\":\"demo@ledgerly.test\",\"name\":\"Demo User\",\"plan\":\"Pro\"}}"
+    },
+    {
+      "tMs": 16219,
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/login",
+      "path": "/login",
+      "resourceType": "document",
+      "status": 200,
+      "ok": true,
+      "failure": null,
+      "durationMs": 6,
+      "requestBody": null,
+      "responseBody": null
+    },
+    {
+      "tMs": 17191,
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/login",
+      "path": "/login",
+      "resourceType": "document",
+      "status": 200,
+      "ok": true,
+      "failure": null,
+      "durationMs": 6,
+      "requestBody": null,
+      "responseBody": null
+    },
+    {
+      "tMs": 18732,
+      "method": "POST",
+      "url": "http://127.0.0.1:4173/api/login",
+      "path": "/api/login",
+      "resourceType": "fetch",
+      "status": 200,
+      "ok": true,
+      "failure": null,
+      "durationMs": 19,
+      "requestBody": "{\"email\":\"demo@ledgerly.test\",\"password\":\"<redacted:9chars>\"}",
+      "responseBody": "{\"ok\":true,\"user\":{\"email\":\"demo@ledgerly.test\",\"name\":\"Demo User\",\"plan\":\"Pro\"}}"
+    }
+  ],
+  "deadClicks": [],
+  "checks": [
+    {
+      "name": "no-horizontal-overflow",
+      "stepId": "mobile-login",
+      "passed": true,
+      "tMs": 17181,
+      "detail": "viewport=390x844, scrollWidth=390, innerWidth=390"
+    }
+  ],
+  "errors": [],
+  "recorder": {
+    "node": "v24.22.1",
+    "platform": "linux",
+    "playwright": "playwright",
+    "cwd": "/home/hatch/workspace/proofloop"
+  }
+}

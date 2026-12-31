@@ -1,0 +1,45 @@
+{
+  "runId": "pl-myb7w7bi-zv4q5",
+  "attemptNumber": 1,
+  "generatedAt": "2026-12-31T07:04:09.929Z",
+  "scenario": "ledgerly-broken-login",
+  "judge": {
+    "mode": "step-5",
+    "model": "step-5",
+    "mock": false,
+    "latencyMs": 20056,
+    "apiLatencyMs": 20043,
+    "usage": {
+      "prompt_tokens": 34760,
+      "completion_tokens": 1700,
+      "total_tokens": 36460,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "responseId": "1dd8d3f0c1c41e877bb801e0a1cdb243.01a2cae989a67e61b9e893e315e93806",
+    "reasoningEffort": "medium",
+    "finishReason": "stop"
+  },
+  "mock": false,
+  "video": {
+    "mode": "frames+ffmpeg",
+    "width": 1280,
+    "height": 720,
+    "fps": 10,
+    "file": "video.mp4",
+    "durationMs": 20200,
+    "size": 162688,
+    "frameCount": 148,
+    "frameFailures": 1
+  },
+  "browser": {
+    "version": "158.0.8127.123",
+    "executablePath": "/opt/hatch/bin/hatch-chromium-sandbox",
+    "headless": true,
+    "localBridge": true
+  }
+}

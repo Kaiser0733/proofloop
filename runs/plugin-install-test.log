@@ -1,0 +1,19 @@
+# ProofLoop Step Code plugin install test
+date_utc: 2026-12-31T02:31:48.281809+00:00
+step_cli_version: 0.3.1
+home: /home/hatch/workspace/proofloop/.local/home
+commands_driven_via_pty:
+  /plugin marketplace add /home/hatch/workspace/proofloop/.plugin-test/proofloop
+  /plugin install proofloop
+  /plugin marketplace list
+tui_output: Added marketplace 'proofloop'.
+tui_output: Installed proofloop from proofloop to /home/hatch/workspace/proofloop/.local/home/.stepcode/plugins/proofloop.
+tui_output: proofloop            /home/hatch/workspace/proofloop/.local/home/.stepcode/marketplaces/proofloop
+marketplace_copy_exists: True
+plugin_installed_exists: True
+installed_manifest: {"commands": ["commands"], "description": "Done is a claim, video is proof. Records an adversarial Playwright walkthrough of a web app, gets per-claim Step 5 video verdicts with timestamps, sends failures back through a fix loop (max 3 verification attempts), and generates a shareable receipt page.", "id": "proofloop", "name": "ProofLoop", "skills": ["skills"], "version": "0.1.0"}
+installed_file: step.plugin.json exists=True size=398
+installed_file: skills/proofloop/SKILL.md exists=True size=8569
+installed_file: commands/proof.md exists=True size=2011
+installed_file: bin/proofloop.js exists=True size=248
+installed_files: [".claude-plugin/plugin.json", ".step-plugin/marketplace.json", "bin/proofloop.js", "commands/proof.md", "demo/app/public/app.js", "demo/app/public/dashboard.html", "demo/app/public/login.html", "demo/app/public/styles.css", "demo/app/server.js", "demo/apply-fix.js", "demo/reset.js", "demo/scenarios/broken-login.json", "demo/scenarios/done-broken.md", "demo/scenarios/request.md", "package-lock.json", "package.json", "skills/proofloop/SKILL.md", "src/claims.js", "src/cli.js", "src/judge.js", "src/loop.js", "src/receipt.js", "src/recorder.js", "src/stepfun.js", "src/util.js", "src/video.js", "step.plugin.json"]

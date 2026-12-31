@@ -1,0 +1,7 @@
+{
+  "name": "proofloop",
+  "description": "Done is a claim, video is proof. Adversarial Playwright walkthrough + Step 5 per-claim video verdicts + fix loop + receipt page.",
+  "version": "0.1.0",
+  "skills": ["./skills"],
+  "commands": ["./commands"]
+}

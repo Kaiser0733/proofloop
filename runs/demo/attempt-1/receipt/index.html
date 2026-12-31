@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ProofLoop receipt — FAIL — ledgerly-broken-login</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --ink: #0f172a; --muted: #64748b; --line: #e2e8f0;
+    --indigo: #4f46e5; --indigo-soft: #eef2ff; --pass: #047857; --pass-bg: #ecfdf5; --pass-line: #a7f3d0;
+    --fail: #b91c1c; --fail-bg: #fef2f2; --fail-line: #fecaca; --warn: #92400e; --warn-bg: #fffbeb; --warn-line: #fde68a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  a { color: var(--indigo); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 16px 64px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(135deg, #6366f1, #4f46e5 55%, #7c3aed); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 20px; box-shadow: 0 8px 18px rgba(79,70,229,.3); }
+  .brand-name { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
+  .tagline { color: var(--muted); font-size: 13px; margin-top: -2px; }
+  .top-meta { font-size: 12.5px; color: var(--muted); text-align: right; }
+  .mock-banner { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; padding: 13px 16px; border-radius: 12px; margin-bottom: 18px; font-size: 14px; }
+  .hero { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: clamp(20px, 3vw, 32px); box-shadow: 0 18px 48px -28px rgba(15,23,42,.35); margin-bottom: 22px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; }
+  .hero.fail { border-top: 6px solid #dc2626; }
+  .hero.pass { border-top: 6px solid #059669; }
+  .hero h1 { margin: 0 0 8px; font-size: clamp(24px, 3.6vw, 34px); letter-spacing: -0.03em; line-height: 1.1; }
+  .hero p { margin: 0; color: #475569; max-width: 68ch; font-size: 15.5px; }
+  .verdict-stamp { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 14px; font-weight: 800; font-size: 22px; letter-spacing: 0.02em; white-space: nowrap; }
+  .verdict-stamp.pass { background: var(--pass-bg); color: var(--pass); border: 1.5px solid var(--pass-line); }
+  .verdict-stamp.fail { background: var(--fail-bg); color: var(--fail); border: 1.5px solid var(--fail-line); }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .stat { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 12.5px; color: #475569; }
+  .stat strong { color: var(--ink); font-weight: 700; }
+  .lied { color: var(--fail); font-weight: 700; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: clamp(18px, 2.6vw, 26px); margin-bottom: 22px; box-shadow: 0 10px 30px -24px rgba(15,23,42,.3); }
+  .panel h2 { margin: 0 0 14px; font-size: 18px; letter-spacing: -0.02em; }
+  .panel h2 .count { color: var(--muted); font-weight: 600; font-size: 13px; margin-left: 6px; }
+  .video-shell { position: relative; border-radius: 14px; overflow: hidden; background: #0b1020; border: 1px solid #1e293b; }
+  video { display: block; width: 100%; height: auto; max-height: 78vh; background: #0b1020; }
+  .video-caption { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: space-between; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+  .claim-card { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 12px; background: #fff; border-left-width: 5px; }
+  .claim-card.pass { border-left-color: #10b981; }
+  .claim-card.fail { border-left-color: #ef4444; background: #fffafa; }
+  .claim-card.unverified { border-left-color: #f59e0b; background: #fffdf7; }
+  .claim-head { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .claim-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; background: #f1f5f9; border-radius: 7px; padding: 3px 8px; font-size: 12.5px; color: #334155; flex: none; }
+  .claim-title { font-weight: 700; font-size: 15.5px; flex: 1 1 300px; min-width: 0; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+  .badge.pass { background: var(--pass-bg); color: var(--pass); border: 1px solid var(--pass-line); }
+  .badge.fail { background: var(--fail-bg); color: var(--fail); border: 1px solid var(--fail-line); }
+  .badge.unverified { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+  .claim-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 12px; font-size: 12.5px; color: var(--muted); }
+  .confidence { background: #f8fafc; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; }
+  .ts-row { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+  .ts-chip { display: inline-flex; align-items: center; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 7px; background: var(--indigo-soft); color: #3730a3; border: 1px solid #e0e7ff; text-decoration: none; white-space: nowrap; }
+  .ts-link { cursor: pointer; }
+  .ts-link:hover { background: #e0e7ff; }
+  .claim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .claim-grid p { margin: 4px 0 0; font-size: 13.5px; color: #334155; }
+  .label { display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; }
+  .fix-box { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa; }
+  .fix-box p { margin: 4px 0 0; font-size: 13.5px; color: #7c2d12; }
+  .fix-pre { margin: 0; white-space: pre-wrap; word-break: break-word; background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: 12px; font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-x: auto; }
+  .shot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .shot-card { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+  .shot-btn { display: block; width: 100%; padding: 0; border: 0; background: #0b1020; cursor: pointer; }
+  .shot-btn img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .shot-card figcaption { padding: 9px 11px; font-size: 12px; color: #475569; display: flex; flex-direction: column; gap: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #64748b; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  .row-error td { background: #fff7f7; }
+  .table-scroll { overflow-x: auto; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .small { font-size: 12px; }
+  .wrap { overflow-wrap: anywhere; }
+  .muted { color: var(--muted); }
+  .flag { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 5px; letter-spacing: 0.04em; }
+  .flag.danger { background: var(--fail-bg); color: var(--fail); border: 1px solid var(--fail-line); }
+  .flag.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+  .err-text { color: var(--fail); font-size: 12px; margin-top: 3px; }
+  .shot-link { font-size: 12px; font-weight: 700; }
+  .plain-list { margin: 0; padding-left: 20px; color: #334155; font-size: 14px; }
+  .plain-list li { margin-bottom: 6px; }
+  details summary { cursor: pointer; font-weight: 700; color: #334155; padding: 4px 0; }
+  details[open] summary { margin-bottom: 10px; }
+  .empty-note { color: var(--muted); font-size: 13.5px; margin: 0; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; }
+  @media (max-width: 720px) {
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .verdict-stamp { font-size: 18px; padding: 10px 14px; }
+    .top-meta { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">P</div>
+      <div>
+        <div class="brand-name">ProofLoop</div>
+        <div class="tagline">Done is a claim, video is proof.</div>
+      </div>
+    </div>
+    <div class="top-meta">
+      Receipt generated 2026-12-31 07:04:09 UTC<br />
+      Run pl-myb7w7bi-zv4q5 · Attempt 1
+    </div>
+  </header>
+
+  
+
+  <section class="hero fail">
+    <div>
+      <h1>The agent claimed done. The video says otherwise.</h1>
+      <p>The login remains broken: valid demo credentials receive a successful API response but trigger a client-side exception and the red error toast, never reaching /dashboard. Empty-form validation, invalid-credential handling, and the 390px layout work, but dashboard content, session persistence, and sign-out could not be demonstrated.</p>
+      <div class="hero-stats">
+        <span class="stat"><strong>3/7</strong> claims passed</span>
+        <span class="stat"><strong>3</strong> failed</span>
+        <span class="stat"><strong>1</strong> unverified</span>
+        <span class="stat">Judge <strong>step-5</strong></span>
+        <span class="stat">Video <strong>00:20</strong> · frames+ffmpeg</span>
+        <span class="stat">Scenario <strong>ledgerly-broken-login</strong></span>
+        <span class="stat lied">Agent claim contradicted by evidence</span>
+      </div>
+    </div>
+    <div class="verdict-stamp fail">✕ FAIL</div>
+  </section>
+
+  <section class="panel">
+    <h2>Recorded walkthrough video <span class="count">click any timestamp to jump</span></h2>
+    <div class="video-shell">
+      <video id="proof-video" controls preload="metadata" poster="assets/screenshots/01-login.jpg">
+        <source src="assets/video.mp4" type="video/mp4" />
+        Your browser does not support HTML5 video. <a href="assets/video.mp4">Download video.mp4</a>.
+      </video>
+    </div>
+    <div class="video-caption">
+      <span>Browser: Chromium 158.0.8127.123 (sandboxed, loopback bridge) · 1280×720 · 10 fps · 159 KB</span>
+      <span>Recorded 2026-12-31 07:03:20 UTC · 24 steps · 4 console lines · 13 network events</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Claim checklist <span class="count">3 pass · 3 fail · 1 unverified</span></h2>
+    
+      <article class="claim-card fail" id="claim-C1">
+        <div class="claim-head">
+          <div class="claim-id">C1</div>
+          <div class="claim-title">Signing in with demo@ledgerly.test and ledger123 lands on /dashboard.</div>
+          <div class="badge fail">✕ FAIL</div>
+        </div>
+        <div class="claim-meta">
+          <span class="confidence">confidence 100%</span>
+          <span class="ts-row"><button type="button" class="ts-chip ts-link" data-seek="6" title="Jump to 00:06 in video">▶ 00:06</button> <button type="button" class="ts-chip ts-link" data-seek="7" title="Jump to 00:07 in video">▶ 00:07</button> <button type="button" class="ts-chip ts-link" data-seek="15" title="Jump to 00:15 in video">▶ 00:15</button> <button type="button" class="ts-chip ts-link" data-seek="16" title="Jump to 00:16 in video">▶ 00:16</button> <button type="button" class="ts-chip ts-link" data-seek="19" title="Jump to 00:19 in video">▶ 00:19</button> <button type="button" class="ts-chip ts-link" data-seek="20" title="Jump to 00:20 in video">▶ 00:20</button></span>
+        </div>
+        <div class="claim-grid">
+          <div><span class="label">Observed in video / evidence</span><p>Both desktop valid-credential attempts and the mobile attempt POST to /api/login and receive HTTP 200 with the Demo User object, but the URL remains /login and the UI shows &#39;Something went wrong. Please try again.&#39; The console reports &#39;Login failed: TypeError: Cannot read properties of undefined (reading &#39;split&#39;)&#39; at app.js:121:38.</p></div>
+          <div><span class="label">Judge reasoning</span><p>The claimed navigation and dashboard rendering never occur despite exercising the exact valid credentials; a client-side exception directly contradicts the claimed successful login.</p></div>
+        </div>
+        <div class="fix-box"><span class="label">Fix instruction</span><p>Fix the login success handler at app.js:121 so it does not call split on an undefined value. After a successful /api/login response, persist the authenticated session and navigate to /dashboard; verify the URL becomes /dashboard and the dashboard renders without the error toast or console exception.</p></div>
+      </article>
+
+      <article class="claim-card fail" id="claim-C2">
+        <div class="claim-head">
+          <div class="claim-id">C2</div>
+          <div class="claim-title">The signed-in dashboard displays &quot;Welcome back, Demo User&quot; and an available balance of $4,250.00.</div>
+          <div class="badge fail">✕ FAIL</div>
+        </div>
+        <div class="claim-meta">
+          <span class="confidence">confidence 100%</span>
+          <span class="ts-row"><button type="button" class="ts-chip ts-link" data-seek="7" title="Jump to 00:07 in video">▶ 00:07</button> <button type="button" class="ts-chip ts-link" data-seek="16" title="Jump to 00:16 in video">▶ 00:16</button> <button type="button" class="ts-chip ts-link" data-seek="20" title="Jump to 00:20 in video">▶ 00:20</button></span>
+        </div>
+        <div class="claim-grid">
+          <div><span class="label">Observed in video / evidence</span><p>No dashboard is reached after any valid sign-in attempt. The visible page remains the login form with the red &#39;Something went wrong. Please try again.&#39; toast; neither &#39;Welcome back, Demo User&#39; nor &#39;$4,250.00&#39; appears.</p></div>
+          <div><span class="label">Judge reasoning</span><p>The walkthrough exercised valid sign-in, but the prerequisite dashboard never rendered, so the claimed user-visible dashboard outcome is contradicted.</p></div>
+        </div>
+        <div class="fix-box"><span class="label">Fix instruction</span><p>After repairing the login success path, render the authenticated dashboard with the exact text &#39;Welcome back, Demo User&#39; and available balance &#39;$4,250.00&#39;. Verify both strings are visible immediately after successful sign-in.</p></div>
+      </article>
+
+      <article class="claim-card fail" id="claim-C3">
+        <div class="claim-head">
+          <div class="claim-id">C3</div>
+          <div class="claim-title">Refreshing the dashboard keeps the signed-in session active.</div>
+          <div class="badge fail">✕ FAIL</div>
+        </div>
+        <div class="claim-meta">
+          <span class="confidence">confidence 100%</span>
+          <span class="ts-row"><button type="button" class="ts-chip ts-link" data-seek="8" title="Jump to 00:08 in video">▶ 00:08</button> <button type="button" class="ts-chip ts-link" data-seek="9" title="Jump to 00:09 in video">▶ 00:09</button> <button type="button" class="ts-chip ts-link" data-seek="16" title="Jump to 00:16 in video">▶ 00:16</button> <button type="button" class="ts-chip ts-link" data-seek="17" title="Jump to 00:17 in video">▶ 00:17</button></span>
+        </div>
+        <div class="claim-grid">
+          <div><span class="label">Observed in video / evidence</span><p>Refreshes after both failed valid-login attempts remain on /login with empty fields. The dashboard was never reached, so no authenticated dashboard session was available to persist.</p></div>
+          <div><span class="label">Judge reasoning</span><p>The claimed persistence outcome cannot occur because sign-in fails before establishing a usable dashboard session; the exercised refresh flow returns to login.</p></div>
+        </div>
+        <div class="fix-box"><span class="label">Fix instruction</span><p>Repair sign-in and store the authenticated session in persistent storage. Once /dashboard is reached, reload that URL and confirm the same dashboard remains visible with the user greeting and balance rather than redirecting to /login.</p></div>
+      </article>
+
+      <article class="claim-card pass" id="claim-C4">
+        <div class="claim-head">
+          <div class="claim-id">C4</div>
+          <div class="claim-title">Invalid credentials display the inline error &quot;Invalid email or password.&quot; and keep the user on /login.</div>
+          <div class="badge pass">✓ PASS</div>
+        </div>
+        <div class="claim-meta">
+          <span class="confidence">confidence 100%</span>
+          <span class="ts-row"><button type="button" class="ts-chip ts-link" data-seek="4" title="Jump to 00:04 in video">▶ 00:04</button></span>
+        </div>
+        <div class="claim-grid">
+          <div><span class="label">Observed in video / evidence</span><p>Submitting the demo email with a wrong password produces the inline red error &#39;Invalid email or password.&#39; The URL remains /login. The /api/login request returns the expected HTTP 401 with the same error message.</p></div>
+          <div><span class="label">Judge reasoning</span><p>The exact required inline error and route behavior are directly demonstrated; the 401 is the expected validation response for invalid credentials.</p></div>
+        </div>
+        
+      </article>
+
+      <article class="claim-card pass" id="claim-C5">
+        <div class="claim-head">
+          <div class="claim-id">C5</div>
+          <div class="claim-title">Submitting the empty login form displays &quot;Email is required.&quot; and &quot;Password is required.&quot; inline without sending a network request.</div>
+          <div class="badge pass">✓ PASS</div>
+        </div>
+        <div class="claim-meta">
+          <span class="confidence">confidence 100%</span>
+          <span class="ts-row"><button type="button" class="ts-chip ts-link" data-seek="1" title="Jump to 00:01 in video">▶ 00:01</button> <button type="button" class="ts-chip ts-link" data-seek="2" title="Jump to 00:02 in video">▶ 00:02</button></span>
+        </div>
+        <div class="claim-grid">
+          <div><span class="label">Observed in video / evidence</span><p>Clicking Sign in with both fields empty displays &#39;Email is required.&#39; and &#39;Password is required.&#39; inline. Evidence records zero network events for this action and no new console or page errors.</p></div>
+          <div><span class="label">Judge reasoning</span><p>Both exact validation messages are visible and the machine-collected action evidence confirms no network request was sent.</p></div>
+        </div>
+        
+      </article>
+
+      <article class="claim-card unverified" id="claim-C6">
+        <div class="claim-head">
+          <div class="claim-id">C6</div>
+          <div class="claim-title">Clicking Sign out on the dashboard returns to /login, and refreshing afterwards does not show the dashboard.</div>
+          <div class="badge unverified">? UNVERIFIED</div>
+        </div>
+        <div class="claim-meta">
+          <span class="confidence">confidence 100%</span>
+          <span class="ts-row"><button type="button" class="ts-chip ts-link" data-seek="9" title="Jump to 00:09 in video">▶ 00:09</button></span>
+        </div>
+        <div class="claim-grid">
+          <div><span class="label">Observed in video / evidence</span><p>The Sign out action was skipped because #signout was absent while the app was still on /login after failed sign-in. A later refresh and direct /dashboard visit both show /login, but no dashboard Sign out button was ever clicked.</p></div>
+          <div><span class="label">Judge reasoning</span><p>The walkthrough never exercised the claimed dashboard sign-out flow; signed-out route guarding does not verify the button&#39;s behavior.</p></div>
+        </div>
+        <div class="fix-box"><span class="label">Fix instruction</span><p>First repair valid sign-in so the dashboard is reachable. Then click the dashboard&#39;s Sign out button, confirm navigation to /login, reload the page, and confirm the dashboard is not displayed and direct /dashboard access remains redirected to /login.</p></div>
+      </article>
+
+      <article class="claim-card pass" id="claim-C7">
+        <div class="claim-head">
+          <div class="claim-id">C7</div>
+          <div class="claim-title">At a 390px phone viewport, the login page has no horizontal scrolling and the form remains usable.</div>
+          <div class="badge pass">✓ PASS</div>
+        </div>
+        <div class="claim-meta">
+          <span class="confidence">confidence 100%</span>
+          <span class="ts-row"><button type="button" class="ts-chip ts-link" data-seek="17" title="Jump to 00:17 in video">▶ 00:17</button> <button type="button" class="ts-chip ts-link" data-seek="18" title="Jump to 00:18 in video">▶ 00:18</button> <button type="button" class="ts-chip ts-link" data-seek="19" title="Jump to 00:19 in video">▶ 00:19</button></span>
+        </div>
+        <div class="claim-grid">
+          <div><span class="label">Observed in video / evidence</span><p>At 390x844, /login reports scrollWidth=390 and clientWidth=390 with horizontalOverflow=false. The email and password fields accept the demo credentials and the Sign in button is visible and clickable; submission produces the separate login-failure toast rather than a layout or interaction failure.</p></div>
+          <div><span class="label">Judge reasoning</span><p>The required viewport has no horizontal overflow and the form controls are visibly usable. The submission&#39;s authentication failure is covered by C1 and does not contradict the responsive-layout claim.</p></div>
+        </div>
+        
+      </article>
+  </section>
+
+  <section class="panel"><h2>Judge evidence notes</h2><ul class="plain-list"><li>Valid login API responses at 00:06, 00:15, and 00:19 are HTTP 200 and include user.name &#39;Demo User&#39;, but all corresponding UI attempts remain on /login.</li><li>Console errors at 00:06, 00:15, and 00:19 identify the same client-side failure: TypeError reading &#39;split&#39; at http://127.0.0.1:4173/app.js:121:38.</li><li>The empty-submit action at 00:01 records networkEvents=0 and shows both required inline messages at 00:02.</li><li>The invalid-credential action at 00:04 records the expected 401 response and exact inline error while remaining on /login.</li><li>The mobile no-horizontal-overflow check at 00:17 passes with viewport, scrollWidth, and clientWidth all equal to 390; fields and button are exercised at 00:18-00:19.</li><li>Sign out at 00:09 was skipped because #signout was not found; no dashboard was displayed at any point in the recording.</li></ul></section>
+
+  <section class="panel">
+    <h2>Keyframes <span class="count">15 screenshots from the recording</span></h2>
+    <div class="shot-grid">
+      <figure class="shot-card">
+        <button type="button" class="shot-btn" data-seek="0" title="Play from 00:01">
+          <img src="assets/screenshots/01-login.jpg" alt="Open /login at 1280x720 at 00:01" loading="lazy" />
+        </button>
+        <figcaption>
+          <span class="ts-chip ts-link" data-seek="0">▶ 00:01</span>
+          <span>K1 · Open /login at 1280x720</span>
+        </figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" class="shot-btn" data-seek="1" title="Play from 00:02">
+          <img src="assets/screenshots/02-empty-validation.jpg" alt="Click Sign in with empty form at 00:02" loading="lazy" />
+        </button>
+        <figcaption>
+          <span class="ts-chip ts-link" data-seek="1">▶ 00:02</span>
+          <span>K2 · Click Sign in with empty form</span>
+        </figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" class="shot-btn" data-seek="4" title="Play from 00:04">
+          <img src="assets/screenshots/03-invalid-credentials.jpg" alt="Click Sign in with wrong password at 00:04" loading="lazy" />
+        </button>
+        <figcaption>
+          <span class="ts-chip ts-link" data-seek="4">▶ 00:04</span>
+          <span>K3 · Click Sign in with wrong password</span>
+        </figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" class="shot-btn" data-seek="7" title="Play from 00:07">
+          <img src="assets/screenshots/04-after-valid-login.jpg" alt="Click Sign in with valid credentials at 00:07" loading="lazy" />
+        </button>
+        <figcaption>
+          <span class="ts-chip ts-link" data-seek="7">▶ 00:07</span>
+          <span>K4 · Click Sign in with valid credentials</span>
+        </figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" class="shot-btn" data-seek="8" title="Play from 00:09">
+          <img src="assets/screenshots/05-after-refresh.jpg" alt="Refresh page to test session persistence at 00:09" loading="lazy" />
+        </button>
+        <figcaption>
+          <span class="ts-chip ts-link" data-seek="8">▶ 00:09</span>
+          <span>K5 · Refresh page to test session persistence</span>
+        </figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" class="shot-btn" data-seek="8" title="Play from 00:09">
+          <img src="assets/screenshots/06-after-signout.jpg" alt="Click Sign out on dashboard (if visible) at 00:09" loading="lazy" />
+        </button>
+        <figcaption>
+          <span class="ts-chip ts-link" data-seek="8">▶ 00:09</span>
+          <span>K6 · Click Sign out on dashboard (if visible)</span>
+        </figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" class="shot-btn" data-seek="9" title="Play from 00:09">
+          <img src="assets/screenshots/07-after-signout-refresh.jpg" alt="Refresh after sign out at 00:09" loading="lazy" />
+        </button>
+        <figcaption>
+          <span class="ts-chip ts-link" data-seek="9">▶ 00:09</span>
+          <span>K7 · Refresh after sign out</span>
+        </figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" class="shot-btn" data-seek="10" title="Play from 00:10">
+          <img src="assets/screenshots/08-dashboard-while-signed-out.jpg" alt="Open /dashboard directly while signed out at 00:10" loading="lazy" />
+        </button>
+        <figcaption>
+          <span class="ts-chip ts-link" data-seek="10">▶ 00:10</span>
+          <span>K8 · Open /dashboard directly while signed out</span>
+        </figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" class="shot-btn" data-seek="12" title="Play from 00:13">
+          <img src="assets/screenshots/09-after-back.jpg" alt="Press browser Back button at 00:13" loading="lazy" />
+        </button>
+        <figcaption>
+          <span class="ts-chip ts-link" data-seek="12">▶ 00:13</span>
+          <span>K9 · Press browser Back button</span>
+        </figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" class="shot-btn" data-seek="13" title="Play from 00:14">
+          <img src="assets/screenshots/10-halfway-refresh.jpg" alt="Refresh mid-typing to reset form at 00:14" loading="lazy" />
+        </button>
+        <figcaption>
+          <span class="ts-chip ts-link" data-seek="13">▶ 00:14</span>
+          <span>K10 · Refresh mid-typing to reset form</span>
+        </figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" class="shot-btn" data-seek="16" title="Play from 00:16">
+          <img src="assets/screenshots/11-second-signin.jpg" alt="Second sign-in attempt with valid credentials at 00:16" loading="lazy" />
+        </button>
+        <figcaption>
+          <span class="ts-chip ts-link" data-seek="16">▶ 00:16</span>
+          <span>K11 · Second sign-in attempt with valid credentials</span>
+        </figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" class="shot-btn" data-seek="16" title="Play from 00:17">
+          <img src="assets/screenshots/12-second-signin-refresh.jpg" alt="Refresh after second sign in at 00:17" loading="lazy" />
+        </button>
+        <figcaption>
+          <span class="ts-chip ts-link" data-seek="16">▶ 00:17</span>
+          <span>K12 · Refresh after second sign in</span>
+        </figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" class="shot-btn" data-seek="17" title="Play from 00:18">
+          <img src="assets/screenshots/13-mobile-login.jpg" alt="Open /login at 390px phone viewport at 00:18" loading="lazy" />
+        </button>
+        <figcaption>
+          <span class="ts-chip ts-link" data-seek="17">▶ 00:18</span>
+          <span>K13 · Open /login at 390px phone viewport</span>
+        </figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" class="shot-btn" data-seek="18" title="Play from 00:19">
+          <img src="assets/screenshots/14-mobile-filled.jpg" alt="Mobile 390px: type demo password at 00:19" loading="lazy" />
+        </button>
+        <figcaption>
+          <span class="ts-chip ts-link" data-seek="18">▶ 00:19</span>
+          <span>K14 · Mobile 390px: type demo password</span>
+        </figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" class="shot-btn" data-seek="19" title="Play from 00:20">
+          <img src="assets/screenshots/15-mobile-dashboard.jpg" alt="Mobile 390px: Sign in with valid credentials at 00:20" loading="lazy" />
+        </button>
+        <figcaption>
+          <span class="ts-chip ts-link" data-seek="19">▶ 00:20</span>
+          <span>K15 · Mobile 390px: Sign in with valid credentials</span>
+        </figcaption>
+      </figure></div>
+  </section>
+
+  
+    <section class="panel fix-panel" id="fix-instruction">
+      <h2>Fix instruction sent back to the coding agent</h2>
+      <pre class="fix-pre"># ProofLoop fix instruction
+
+- Verdict: **FAIL** — 4 of 7 claims not proven
+- Agent claim contradicted by evidence: yes
+- Run: pl-myb7w7bi-zv4q5 · Fix loop attempt: 1
+
+Summary: The login remains broken: valid demo credentials receive a successful API response but trigger a client-side exception and the red error toast, never reaching /dashboard. Empty-form validation, invalid-credential handling, and the 390px layout work, but dashboard content, session persistence, and sign-out could not be demonstrated.
+
+## Original request
+Ledgerly&#39;s login is broken. When I enter the demo credentials (demo@ledgerly.test / ledger123) and click Sign in, I get a red &quot;Something went wrong. Please try again.&quot; toast and I never reach the dashboard. Please fix the login flow:
+
+- Valid demo credentials must sign in and land on /dashboard.
+- The dashboard must show &quot;Welcome back, Demo User&quot; and the available balance of $4,250.00.
+- Refreshing the dashboard must keep the signed-in session active.
+- Invalid credentials must show the inline error &quot;Invalid email or password.&quot; and stay on /login.
+- Submitting an empty form must show inline validation errors (&quot;Email is required.&quot; and &quot;Password is required.&quot;) without sending a network request.
+- The Sign out button on the dashboard must return to /login, and refreshing afterwards must not show the dashboard again.
+- On a 390px phone viewport the login page must render without horizontal scrolling and the form must stay usable.
+
+Keep the existing visual design.
+
+
+## Claims that need work
+
+### C1 — FAIL (video 00:06, 00:07, 00:15, 00:16, 00:19, 00:20, confidence 1)
+- Claim: Signing in with demo@ledgerly.test and ledger123 lands on /dashboard.
+- Observed: Both desktop valid-credential attempts and the mobile attempt POST to /api/login and receive HTTP 200 with the Demo User object, but the URL remains /login and the UI shows &#39;Something went wrong. Please try again.&#39; The console reports &#39;Login failed: TypeError: Cannot read properties of undefined (reading &#39;split&#39;)&#39; at app.js:121:38.
+- Why it failed: The claimed navigation and dashboard rendering never occur despite exercising the exact valid credentials; a client-side exception directly contradicts the claimed successful login.
+- Required fix: Fix the login success handler at app.js:121 so it does not call split on an undefined value. After a successful /api/login response, persist the authenticated session and navigate to /dashboard; verify the URL becomes /dashboard and the dashboard renders without the error toast or console exception.
+
+### C2 — FAIL (video 00:07, 00:16, 00:20, confidence 1)
+- Claim: The signed-in dashboard displays &quot;Welcome back, Demo User&quot; and an available balance of $4,250.00.
+- Observed: No dashboard is reached after any valid sign-in attempt. The visible page remains the login form with the red &#39;Something went wrong. Please try again.&#39; toast; neither &#39;Welcome back, Demo User&#39; nor &#39;$4,250.00&#39; appears.
+- Why it failed: The walkthrough exercised valid sign-in, but the prerequisite dashboard never rendered, so the claimed user-visible dashboard outcome is contradicted.
+- Required fix: After repairing the login success path, render the authenticated dashboard with the exact text &#39;Welcome back, Demo User&#39; and available balance &#39;$4,250.00&#39;. Verify both strings are visible immediately after successful sign-in.
+
+### C3 — FAIL (video 00:08, 00:09, 00:16, 00:17, confidence 1)
+- Claim: Refreshing the dashboard keeps the signed-in session active.
+- Observed: Refreshes after both failed valid-login attempts remain on /login with empty fields. The dashboard was never reached, so no authenticated dashboard session was available to persist.
+- Why it failed: The claimed persistence outcome cannot occur because sign-in fails before establishing a usable dashboard session; the exercised refresh flow returns to login.
+- Required fix: Repair sign-in and store the authenticated session in persistent storage. Once /dashboard is reached, reload that URL and confirm the same dashboard remains visible with the user greeting and balance rather than redirecting to /login.
+
+### C6 — UNVERIFIED (video 00:09, confidence 1)
+- Claim: Clicking Sign out on the dashboard returns to /login, and refreshing afterwards does not show the dashboard.
+- Observed: The Sign out action was skipped because #signout was absent while the app was still on /login after failed sign-in. A later refresh and direct /dashboard visit both show /login, but no dashboard Sign out button was ever clicked.
+- Why it failed: The walkthrough never exercised the claimed dashboard sign-out flow; signed-out route guarding does not verify the button&#39;s behavior.
+- Required fix: First repair valid sign-in so the dashboard is reachable. Then click the dashboard&#39;s Sign out button, confirm navigation to /login, reload the page, and confirm the dashboard is not displayed and direct /dashboard access remains redirected to /login.
+
+## Claims that passed (keep them working; do not regress)
+- C4: Invalid credentials display the inline error &quot;Invalid email or password.&quot; and keep the user on /login. (video 00:04)
+- C5: Submitting the empty login form displays &quot;Email is required.&quot; and &quot;Password is required.&quot; inline without sending a network request. (video 00:01, 00:02)
+- C7: At a 390px phone viewport, the login page has no horizontal scrolling and the form remains usable. (video 00:17, 00:18, 00:19)
+
+## Next step for the coding agent
+1. Fix every failed/unverified claim above in the app code.
+2. Re-run the exact same ProofLoop scenario (same request, same done claims) to re-record video evidence.
+3. Stop when all claims pass, or stop after the configured maximum of 3 verification attempts total (initial + up to 2 fix loops) and report the remaining failures honestly.
+</pre>
+    </section>
+
+  <section class="panel">
+    <h2>Deterministic checks &amp; dead clicks</h2>
+    <ul class="plain-list">
+      <li><span class="badge pass">✓ PASS</span> <strong>no-horizontal-overflow</strong> — viewport=390x844, scrollWidth=390, innerWidth=390 <button type="button" class="ts-chip ts-link" data-seek="17" title="Jump to 00:17 in video">▶ 00:17</button></li></ul>
+  </section>
+
+  <section class="panel">
+    <h2>Evidence timeline <span class="count">24 steps</span></h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Time</th><th>Step</th><th>URL</th><th>Flags</th></tr></thead>
+        <tbody>
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="0" title="Jump to 00:00 in video">▶ 00:00</button></td>
+        <td><strong>Open /login at 1280x720</strong></td>
+        <td class="mono small">/login</td>
+        <td><a class="shot-link" href="assets/screenshots/01-login.jpg" target="_blank" rel="noopener">screenshot</a></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="1" title="Jump to 00:01 in video">▶ 00:01</button></td>
+        <td><strong>Click Sign in with empty form</strong></td>
+        <td class="mono small">/login</td>
+        <td><a class="shot-link" href="assets/screenshots/02-empty-validation.jpg" target="_blank" rel="noopener">screenshot</a></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="2" title="Jump to 00:02 in video">▶ 00:02</button></td>
+        <td><strong>Type valid demo email</strong></td>
+        <td class="mono small">/login</td>
+        <td><span class="muted">—</span></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="3" title="Jump to 00:03 in video">▶ 00:03</button></td>
+        <td><strong>Type wrong password</strong></td>
+        <td class="mono small">/login</td>
+        <td><span class="muted">—</span></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="4" title="Jump to 00:04 in video">▶ 00:04</button></td>
+        <td><strong>Click Sign in with wrong password</strong></td>
+        <td class="mono small">/login</td>
+        <td><a class="shot-link" href="assets/screenshots/03-invalid-credentials.jpg" target="_blank" rel="noopener">screenshot</a></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="5" title="Jump to 00:05 in video">▶ 00:05</button></td>
+        <td><strong>Re-enter valid demo email</strong></td>
+        <td class="mono small">/login</td>
+        <td><span class="muted">—</span></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="6" title="Jump to 00:06 in video">▶ 00:06</button></td>
+        <td><strong>Type correct demo password</strong></td>
+        <td class="mono small">/login</td>
+        <td><span class="muted">—</span></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="6" title="Jump to 00:06 in video">▶ 00:06</button></td>
+        <td><strong>Click Sign in with valid credentials</strong></td>
+        <td class="mono small">/login</td>
+        <td><a class="shot-link" href="assets/screenshots/04-after-valid-login.jpg" target="_blank" rel="noopener">screenshot</a></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="8" title="Jump to 00:08 in video">▶ 00:08</button></td>
+        <td><strong>Refresh page to test session persistence</strong></td>
+        <td class="mono small">/login</td>
+        <td><a class="shot-link" href="assets/screenshots/05-after-refresh.jpg" target="_blank" rel="noopener">screenshot</a></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="9" title="Jump to 00:09 in video">▶ 00:09</button></td>
+        <td><strong>Click Sign out on dashboard (if visible)</strong><div class="muted small">selector not found or not visible</div></td>
+        <td class="mono small">/login</td>
+        <td><span class="flag warn">SKIPPED</span> <a class="shot-link" href="assets/screenshots/06-after-signout.jpg" target="_blank" rel="noopener">screenshot</a></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="9" title="Jump to 00:09 in video">▶ 00:09</button></td>
+        <td><strong>Refresh after sign out</strong></td>
+        <td class="mono small">/login</td>
+        <td><a class="shot-link" href="assets/screenshots/07-after-signout-refresh.jpg" target="_blank" rel="noopener">screenshot</a></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="9" title="Jump to 00:09 in video">▶ 00:09</button></td>
+        <td><strong>Open /dashboard directly while signed out</strong></td>
+        <td class="mono small">/login</td>
+        <td><a class="shot-link" href="assets/screenshots/08-dashboard-while-signed-out.jpg" target="_blank" rel="noopener">screenshot</a></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="12" title="Jump to 00:12 in video">▶ 00:12</button></td>
+        <td><strong>Press browser Back button</strong></td>
+        <td class="mono small">/login</td>
+        <td><a class="shot-link" href="assets/screenshots/09-after-back.jpg" target="_blank" rel="noopener">screenshot</a></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="13" title="Jump to 00:13 in video">▶ 00:13</button></td>
+        <td><strong>Stop halfway: type partial email</strong></td>
+        <td class="mono small">/login</td>
+        <td><span class="muted">—</span></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="13" title="Jump to 00:13 in video">▶ 00:13</button></td>
+        <td><strong>Refresh mid-typing to reset form</strong></td>
+        <td class="mono small">/login</td>
+        <td><a class="shot-link" href="assets/screenshots/10-halfway-refresh.jpg" target="_blank" rel="noopener">screenshot</a></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="14" title="Jump to 00:14 in video">▶ 00:14</button></td>
+        <td><strong>Second sign-in attempt: type demo email</strong></td>
+        <td class="mono small">/login</td>
+        <td><span class="muted">—</span></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="14" title="Jump to 00:14 in video">▶ 00:14</button></td>
+        <td><strong>Second sign-in attempt: type password</strong></td>
+        <td class="mono small">/login</td>
+        <td><span class="muted">—</span></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="15" title="Jump to 00:15 in video">▶ 00:15</button></td>
+        <td><strong>Second sign-in attempt with valid credentials</strong></td>
+        <td class="mono small">/login</td>
+        <td><a class="shot-link" href="assets/screenshots/11-second-signin.jpg" target="_blank" rel="noopener">screenshot</a></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="16" title="Jump to 00:16 in video">▶ 00:16</button></td>
+        <td><strong>Refresh after second sign in</strong></td>
+        <td class="mono small">/login</td>
+        <td><a class="shot-link" href="assets/screenshots/12-second-signin-refresh.jpg" target="_blank" rel="noopener">screenshot</a></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="17" title="Jump to 00:17 in video">▶ 00:17</button></td>
+        <td><strong>Switch to 390x844 phone viewport</strong></td>
+        <td class="mono small">/login</td>
+        <td><span class="muted">—</span></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="17" title="Jump to 00:17 in video">▶ 00:17</button></td>
+        <td><strong>Open /login at 390px phone viewport</strong></td>
+        <td class="mono small">/login</td>
+        <td><a class="shot-link" href="assets/screenshots/13-mobile-login.jpg" target="_blank" rel="noopener">screenshot</a></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="18" title="Jump to 00:18 in video">▶ 00:18</button></td>
+        <td><strong>Mobile 390px: type demo email</strong></td>
+        <td class="mono small">/login</td>
+        <td><span class="muted">—</span></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="18" title="Jump to 00:18 in video">▶ 00:18</button></td>
+        <td><strong>Mobile 390px: type demo password</strong></td>
+        <td class="mono small">/login</td>
+        <td><a class="shot-link" href="assets/screenshots/14-mobile-filled.jpg" target="_blank" rel="noopener">screenshot</a></td>
+      </tr>
+
+      <tr>
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="19" title="Jump to 00:19 in video">▶ 00:19</button></td>
+        <td><strong>Mobile 390px: Sign in with valid credentials</strong></td>
+        <td class="mono small">/login</td>
+        <td><a class="shot-link" href="assets/screenshots/15-mobile-dashboard.jpg" target="_blank" rel="noopener">screenshot</a></td>
+      </tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Console &amp; page errors <span class="count">4 entries</span></h2>
+    
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Time</th><th>Type</th><th>Message</th></tr></thead>
+        <tbody>
+      <tr class="row-error">
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="4" title="Jump to 00:04 in video">▶ 00:04</button></td>
+        <td class="mono">error</td>
+        <td class="mono small wrap">Failed to load resource: the server responded with a status of 401 (Unauthorized)</td>
+      </tr>
+
+      <tr class="row-error">
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="6" title="Jump to 00:06 in video">▶ 00:06</button></td>
+        <td class="mono">error</td>
+        <td class="mono small wrap">Login failed: TypeError: Cannot read properties of undefined (reading &#39;split&#39;)
+    at HTMLFormElement.&lt;anonymous&gt; (http://127.0.0.1:4173/app.js:121:38)</td>
+      </tr>
+
+      <tr class="row-error">
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="15" title="Jump to 00:15 in video">▶ 00:15</button></td>
+        <td class="mono">error</td>
+        <td class="mono small wrap">Login failed: TypeError: Cannot read properties of undefined (reading &#39;split&#39;)
+    at HTMLFormElement.&lt;anonymous&gt; (http://127.0.0.1:4173/app.js:121:38)</td>
+      </tr>
+
+      <tr class="row-error">
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="19" title="Jump to 00:19 in video">▶ 00:19</button></td>
+        <td class="mono">error</td>
+        <td class="mono small wrap">Login failed: TypeError: Cannot read properties of undefined (reading &#39;split&#39;)
+    at HTMLFormElement.&lt;anonymous&gt; (http://127.0.0.1:4173/app.js:121:38)</td>
+      </tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Network evidence <span class="count">13 requests</span></h2>
+    
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Time</th><th>Method</th><th>Path</th><th>Status</th><th>Response / failure</th></tr></thead>
+        <tbody>
+      <tr class="">
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="0" title="Jump to 00:00 in video">▶ 00:00</button></td>
+        <td class="mono">GET</td>
+        <td class="mono small">/login</td>
+        <td class="mono">200</td>
+        <td class="mono small wrap">—</td>
+      </tr>
+
+      <tr class="row-error">
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="4" title="Jump to 00:04 in video">▶ 00:04</button></td>
+        <td class="mono">POST</td>
+        <td class="mono small">/api/login</td>
+        <td class="mono">401</td>
+        <td class="mono small wrap">{&quot;error&quot;:&quot;Invalid email or password.&quot;}</td>
+      </tr>
+
+      <tr class="">
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="6" title="Jump to 00:06 in video">▶ 00:06</button></td>
+        <td class="mono">POST</td>
+        <td class="mono small">/api/login</td>
+        <td class="mono">200</td>
+        <td class="mono small wrap">{&quot;ok&quot;:true,&quot;user&quot;:{&quot;email&quot;:&quot;demo@ledgerly.test&quot;,&quot;name&quot;:&quot;Demo User&quot;,&quot;plan&quot;:&quot;Pro&quot;}}</td>
+      </tr>
+
+      <tr class="">
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="8" title="Jump to 00:08 in video">▶ 00:08</button></td>
+        <td class="mono">GET</td>
+        <td class="mono small">/login</td>
+        <td class="mono">200</td>
+        <td class="mono small wrap">—</td>
+      </tr>
+
+      <tr class="">
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="9" title="Jump to 00:09 in video">▶ 00:09</button></td>
+        <td class="mono">GET</td>
+        <td class="mono small">/login</td>
+        <td class="mono">200</td>
+        <td class="mono small wrap">—</td>
+      </tr>
+
+      <tr class="">
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="9" title="Jump to 00:09 in video">▶ 00:09</button></td>
+        <td class="mono">GET</td>
+        <td class="mono small">/dashboard</td>
+        <td class="mono">200</td>
+        <td class="mono small wrap">—</td>
+      </tr>
+
+      <tr class="">
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="10" title="Jump to 00:10 in video">▶ 00:10</button></td>
+        <td class="mono">GET</td>
+        <td class="mono small">/login</td>
+        <td class="mono">200</td>
+        <td class="mono small wrap">—</td>
+      </tr>
+
+      <tr class="">
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="12" title="Jump to 00:12 in video">▶ 00:12</button></td>
+        <td class="mono">GET</td>
+        <td class="mono small">/login</td>
+        <td class="mono">200</td>
+        <td class="mono small wrap">—</td>
+      </tr>
+
+      <tr class="">
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="13" title="Jump to 00:13 in video">▶ 00:13</button></td>
+        <td class="mono">GET</td>
+        <td class="mono small">/login</td>
+        <td class="mono">200</td>
+        <td class="mono small wrap">—</td>
+      </tr>
+
+      <tr class="">
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="15" title="Jump to 00:15 in video">▶ 00:15</button></td>
+        <td class="mono">POST</td>
+        <td class="mono small">/api/login</td>
+        <td class="mono">200</td>
+        <td class="mono small wrap">{&quot;ok&quot;:true,&quot;user&quot;:{&quot;email&quot;:&quot;demo@ledgerly.test&quot;,&quot;name&quot;:&quot;Demo User&quot;,&quot;plan&quot;:&quot;Pro&quot;}}</td>
+      </tr>
+
+      <tr class="">
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="16" title="Jump to 00:16 in video">▶ 00:16</button></td>
+        <td class="mono">GET</td>
+        <td class="mono small">/login</td>
+        <td class="mono">200</td>
+        <td class="mono small wrap">—</td>
+      </tr>
+
+      <tr class="">
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="17" title="Jump to 00:17 in video">▶ 00:17</button></td>
+        <td class="mono">GET</td>
+        <td class="mono small">/login</td>
+        <td class="mono">200</td>
+        <td class="mono small wrap">—</td>
+      </tr>
+
+      <tr class="">
+        <td class="mono"><button type="button" class="ts-chip ts-link" data-seek="19" title="Jump to 00:19 in video">▶ 00:19</button></td>
+        <td class="mono">POST</td>
+        <td class="mono small">/api/login</td>
+        <td class="mono">200</td>
+        <td class="mono small wrap">{&quot;ok&quot;:true,&quot;user&quot;:{&quot;email&quot;:&quot;demo@ledgerly.test&quot;,&quot;name&quot;:&quot;Demo User&quot;,&quot;plan&quot;:&quot;Pro&quot;}}</td>
+      </tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Raw artifacts</h2>
+    <ul class="plain-list">
+      <li><a href="assets/video.mp4">video.mp4</a> — full recorded walkthrough (00:20)</li>
+      <li><a href="assets/screenshots/01-login.jpg">01-login.jpg</a> — 00:01 · Open /login at 1280x720</li><li><a href="assets/screenshots/02-empty-validation.jpg">02-empty-validation.jpg</a> — 00:02 · Click Sign in with empty form</li><li><a href="assets/screenshots/03-invalid-credentials.jpg">03-invalid-credentials.jpg</a> — 00:04 · Click Sign in with wrong password</li><li><a href="assets/screenshots/04-after-valid-login.jpg">04-after-valid-login.jpg</a> — 00:07 · Click Sign in with valid credentials</li><li><a href="assets/screenshots/05-after-refresh.jpg">05-after-refresh.jpg</a> — 00:09 · Refresh page to test session persistence</li><li><a href="assets/screenshots/06-after-signout.jpg">06-after-signout.jpg</a> — 00:09 · Click Sign out on dashboard (if visible)</li><li><a href="assets/screenshots/07-after-signout-refresh.jpg">07-after-signout-refresh.jpg</a> — 00:09 · Refresh after sign out</li><li><a href="assets/screenshots/08-dashboard-while-signed-out.jpg">08-dashboard-while-signed-out.jpg</a> — 00:10 · Open /dashboard directly while signed out</li><li><a href="assets/screenshots/09-after-back.jpg">09-after-back.jpg</a> — 00:13 · Press browser Back button</li><li><a href="assets/screenshots/10-halfway-refresh.jpg">10-halfway-refresh.jpg</a> — 00:14 · Refresh mid-typing to reset form</li><li><a href="assets/screenshots/11-second-signin.jpg">11-second-signin.jpg</a> — 00:16 · Second sign-in attempt with valid credentials</li><li><a href="assets/screenshots/12-second-signin-refresh.jpg">12-second-signin-refresh.jpg</a> — 00:17 · Refresh after second sign in</li><li><a href="assets/screenshots/13-mobile-login.jpg">13-mobile-login.jpg</a> — 00:18 · Open /login at 390px phone viewport</li><li><a href="assets/screenshots/14-mobile-filled.jpg">14-mobile-filled.jpg</a> — 00:19 · Mobile 390px: type demo password</li><li><a href="assets/screenshots/15-mobile-dashboard.jpg">15-mobile-dashboard.jpg</a> — 00:20 · Mobile 390px: Sign in with valid credentials</li>
+      <li><a href="data/evidence.json">evidence.json</a></li>
+      <li><a href="data/verdict.json">verdict.json</a></li>
+      <li><a href="data/claims.json">claims.json</a></li>
+      <li><a href="data/fix-instruction.md">fix-instruction.md</a></li>
+      <li><a href="data/server.log">server.log</a></li>
+    </ul>
+  </section>
+
+  <footer>
+    ProofLoop · Step Code plugin · judged by step-5 · every claim backed by the video and evidence above.
+  </footer>
+</div>
+<script>
+  const video = document.getElementById('proof-video');
+  function seek(seconds) {
+    if (!video) return;
+    const target = Math.max(0, Number(seconds) || 0);
+    try { video.currentTime = Math.max(0, target - 0.15); } catch (e) {}
+    video.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const p = video.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+  document.querySelectorAll('[data-seek]').forEach(function (el) {
+    el.addEventListener('click', function (event) {
+      if (el.classList.contains('ts-chip') && !el.classList.contains('ts-link')) return;
+      event.preventDefault();
+      seek(Number(el.getAttribute('data-seek')));
+    });
+  });
+</script>
+</body>
+</html>

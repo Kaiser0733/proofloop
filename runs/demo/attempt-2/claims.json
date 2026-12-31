@@ -1,0 +1,69 @@
+{
+  "schema": "proofloop.claims.v1",
+  "runId": "pl-myb7w7bi-zv4q5",
+  "extractedAt": "2026-12-31T07:03:20.362Z",
+  "extraction": {
+    "mode": "step-5",
+    "model": "step-5",
+    "mock": false,
+    "latencyMs": 3097,
+    "apiLatencyMs": 3097,
+    "usage": {
+      "prompt_tokens": 640,
+      "completion_tokens": 446,
+      "total_tokens": 1086,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "responseId": "ce8def8ecc383e7c205b59af2dafbde8.01a2cae9062a70489bc8fc62495ec995",
+    "reasoningEffort": "low"
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "text": "Signing in with demo@ledgerly.test and ledger123 lands on /dashboard.",
+      "category": "flow",
+      "how_to_verify": "Open /login, enter the demo credentials, click Sign in, and confirm the URL is /dashboard and the dashboard renders."
+    },
+    {
+      "id": "C2",
+      "text": "The signed-in dashboard displays \"Welcome back, Demo User\" and an available balance of $4,250.00.",
+      "category": "flow",
+      "how_to_verify": "Sign in with the demo credentials and inspect the dashboard for both exact text values."
+    },
+    {
+      "id": "C3",
+      "text": "Refreshing the dashboard keeps the signed-in session active.",
+      "category": "session",
+      "how_to_verify": "Sign in, reload /dashboard, and confirm the dashboard remains visible rather than redirecting to login."
+    },
+    {
+      "id": "C4",
+      "text": "Invalid credentials display the inline error \"Invalid email or password.\" and keep the user on /login.",
+      "category": "validation",
+      "how_to_verify": "Submit an incorrect email/password combination and confirm the exact inline error appears and the URL remains /login."
+    },
+    {
+      "id": "C5",
+      "text": "Submitting the empty login form displays \"Email is required.\" and \"Password is required.\" inline without sending a network request.",
+      "category": "validation",
+      "how_to_verify": "Open the browser network panel, submit the empty form, and confirm both exact inline errors appear and no login network request is sent."
+    },
+    {
+      "id": "C6",
+      "text": "Clicking Sign out on the dashboard returns to /login, and refreshing afterwards does not show the dashboard.",
+      "category": "session",
+      "how_to_verify": "Sign in, click Sign out, confirm /login is shown, refresh, and confirm the dashboard is not displayed."
+    },
+    {
+      "id": "C7",
+      "text": "At a 390px phone viewport, the login page has no horizontal scrolling and the form remains usable.",
+      "category": "responsive",
+      "how_to_verify": "Set the viewport width to 390px, load /login, check that document content does not overflow horizontally, and interact with the email field, password field, and Sign in button."
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "schema": "proofloop.verdict.v1",
+  "runId": "pl-myb7w7bi-zv4q5",
+  "attemptNumber": 1,
+  "judgedAt": "2026-12-31T07:04:09.839Z",
+  "judge": {
+    "mode": "step-5",
+    "model": "step-5",
+    "mock": false,
+    "latencyMs": 20056,
+    "apiLatencyMs": 20043,
+    "usage": {
+      "prompt_tokens": 34760,
+      "completion_tokens": 1700,
+      "total_tokens": 36460,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "responseId": "1dd8d3f0c1c41e877bb801e0a1cdb243.01a2cae989a67e61b9e893e315e93806",
+    "reasoningEffort": "medium",
+    "finishReason": "stop"
+  },
+  "overall": "fail",
+  "agent_claim_contradicted": true,
+  "summary": "The login remains broken: valid demo credentials receive a successful API response but trigger a client-side exception and the red error toast, never reaching /dashboard. Empty-form validation, invalid-credential handling, and the 390px layout work, but dashboard content, session persistence, and sign-out could not be demonstrated.",
+  "claims": [
+    {
+      "id": "C1",
+      "claim": "Signing in with demo@ledgerly.test and ledger123 lands on /dashboard.",
+      "category": "flow",
+      "verdict": "fail",
+      "confidence": 1,
+      "timestamps": [
+        "00:06",
+        "00:07",
+        "00:15",
+        "00:16",
+        "00:19",
+        "00:20"
+      ],
+      "observed": "Both desktop valid-credential attempts and the mobile attempt POST to /api/login and receive HTTP 200 with the Demo User object, but the URL remains /login and the UI shows 'Something went wrong. Please try again.' The console reports 'Login failed: TypeError: Cannot read properties of undefined (reading 'split')' at app.js:121:38.",
+      "reason": "The claimed navigation and dashboard rendering never occur despite exercising the exact valid credentials; a client-side exception directly contradicts the claimed successful login.",
+      "fix_instruction": "Fix the login success handler at app.js:121 so it does not call split on an undefined value. After a successful /api/login response, persist the authenticated session and navigate to /dashboard; verify the URL becomes /dashboard and the dashboard renders without the error toast or console exception."
+    },
+    {
+      "id": "C2",
+      "claim": "The signed-in dashboard displays \"Welcome back, Demo User\" and an available balance of $4,250.00.",
+      "category": "flow",
+      "verdict": "fail",
+      "confidence": 1,
+      "timestamps": [
+        "00:07",
+        "00:16",
+        "00:20"
+      ],
+      "observed": "No dashboard is reached after any valid sign-in attempt. The visible page remains the login form with the red 'Something went wrong. Please try again.' toast; neither 'Welcome back, Demo User' nor '$4,250.00' appears.",
+      "reason": "The walkthrough exercised valid sign-in, but the prerequisite dashboard never rendered, so the claimed user-visible dashboard outcome is contradicted.",
+      "fix_instruction": "After repairing the login success path, render the authenticated dashboard with the exact text 'Welcome back, Demo User' and available balance '$4,250.00'. Verify both strings are visible immediately after successful sign-in."
+    },
+    {
+      "id": "C3",
+      "claim": "Refreshing the dashboard keeps the signed-in session active.",
+      "category": "session",
+      "verdict": "fail",
+      "confidence": 1,
+      "timestamps": [
+        "00:08",
+        "00:09",
+        "00:16",
+        "00:17"
+      ],
+      "observed": "Refreshes after both failed valid-login attempts remain on /login with empty fields. The dashboard was never reached, so no authenticated dashboard session was available to persist.",
+      "reason": "The claimed persistence outcome cannot occur because sign-in fails before establishing a usable dashboard session; the exercised refresh flow returns to login.",
+      "fix_instruction": "Repair sign-in and store the authenticated session in persistent storage. Once /dashboard is reached, reload that URL and confirm the same dashboard remains visible with the user greeting and balance rather than redirecting to /login."
+    },
+    {
+      "id": "C4",
+      "claim": "Invalid credentials display the inline error \"Invalid email or password.\" and keep the user on /login.",
+      "category": "validation",
+      "verdict": "pass",
+      "confidence": 1,
+      "timestamps": [
+        "00:04"
+      ],
+      "observed": "Submitting the demo email with a wrong password produces the inline red error 'Invalid email or password.' The URL remains /login. The /api/login request returns the expected HTTP 401 with the same error message.",
+      "reason": "The exact required inline error and route behavior are directly demonstrated; the 401 is the expected validation response for invalid credentials.",
+      "fix_instruction": null
+    },
+    {
+      "id": "C5",
+      "claim": "Submitting the empty login form displays \"Email is required.\" and \"Password is required.\" inline without sending a network request.",
+      "category": "validation",
+      "verdict": "pass",
+      "confidence": 1,
+      "timestamps": [
+        "00:01",
+        "00:02"
+      ],
+      "observed": "Clicking Sign in with both fields empty displays 'Email is required.' and 'Password is required.' inline. Evidence records zero network events for this action and no new console or page errors.",
+      "reason": "Both exact validation messages are visible and the machine-collected action evidence confirms no network request was sent.",
+      "fix_instruction": null
+    },
+    {
+      "id": "C6",
+      "claim": "Clicking Sign out on the dashboard returns to /login, and refreshing afterwards does not show the dashboard.",
+      "category": "session",
+      "verdict": "unverified",
+      "confidence": 1,
+      "timestamps": [
+        "00:09"
+      ],
+      "observed": "The Sign out action was skipped because #signout was absent while the app was still on /login after failed sign-in. A later refresh and direct /dashboard visit both show /login, but no dashboard Sign out button was ever clicked.",
+      "reason": "The walkthrough never exercised the claimed dashboard sign-out flow; signed-out route guarding does not verify the button's behavior.",
+      "fix_instruction": "First repair valid sign-in so the dashboard is reachable. Then click the dashboard's Sign out button, confirm navigation to /login, reload the page, and confirm the dashboard is not displayed and direct /dashboard access remains redirected to /login."
+    },
+    {
+      "id": "C7",
+      "claim": "At a 390px phone viewport, the login page has no horizontal scrolling and the form remains usable.",
+      "category": "responsive",
+      "verdict": "pass",
+      "confidence": 1,
+      "timestamps": [
+        "00:17",
+        "00:18",
+        "00:19"
+      ],
+      "observed": "At 390x844, /login reports scrollWidth=390 and clientWidth=390 with horizontalOverflow=false. The email and password fields accept the demo credentials and the Sign in button is visible and clickable; submission produces the separate login-failure toast rather than a layout or interaction failure.",
+      "reason": "The required viewport has no horizontal overflow and the form controls are visibly usable. The submission's authentication failure is covered by C1 and does not contradict the responsive-layout claim.",
+      "fix_instruction": null
+    }
+  ],
+  "evidence_notes": [
+    "Valid login API responses at 00:06, 00:15, and 00:19 are HTTP 200 and include user.name 'Demo User', but all corresponding UI attempts remain on /login.",
+    "Console errors at 00:06, 00:15, and 00:19 identify the same client-side failure: TypeError reading 'split' at http://127.0.0.1:4173/app.js:121:38.",
+    "The empty-submit action at 00:01 records networkEvents=0 and shows both required inline messages at 00:02.",
+    "The invalid-credential action at 00:04 records the expected 401 response and exact inline error while remaining on /login.",
+    "The mobile no-horizontal-overflow check at 00:17 passes with viewport, scrollWidth, and clientWidth all equal to 390; fields and button are exercised at 00:18-00:19.",
+    "Sign out at 00:09 was skipped because #signout was not found; no dashboard was displayed at any point in the recording."
+  ],
+  "normalization_notes": []
+}

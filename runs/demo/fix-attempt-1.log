@@ -1,0 +1,10 @@
+$ node demo/apply-fix.js
+# exit status: 0, signal: none
+--- stdout ---
+demo coding agent: applying fix
+  change: POST /api/login now returns { ok: true, token, user } so the browser can store the session and reach /dashboard
+  fix instruction consumed: /home/hatch/workspace/proofloop/runs/demo/attempt-1/fix-instruction.md
+  failed claims addressed: C1 (FAIL), C2 (FAIL), C3 (FAIL), C6 (UNVERIFIED)
+  app variant is now: fixed (/home/hatch/workspace/proofloop/demo/app/.variant)
+
+--- stderr ---

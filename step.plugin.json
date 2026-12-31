@@ -1,0 +1,8 @@
+{
+  "id": "proofloop",
+  "name": "ProofLoop",
+  "description": "Done is a claim, video is proof. Records an adversarial Playwright walkthrough of a web app, gets per-claim Step 5 video verdicts with timestamps, sends failures back through a fix loop (max 3 verification attempts), and generates a shareable receipt page.",
+  "version": "0.1.0",
+  "skills": ["skills"],
+  "commands": ["commands"]
+}
