@@ -52,7 +52,7 @@ In Step Code:
 /plugin install proofloop
 ```
 
-Then open a new session and use `/proof` or invoke the `proofloop` skill. Verified on Step Code CLI 0.3.1 with `/plugin marketplace add <local-path>` + `/plugin install proofloop` (see `runs/plugin-install-test.log`).
+Then open a new session and use `/proof` or invoke the `proofloop` skill. Verified on Step Code CLI 0.3.1 with `/plugin marketplace add Kaiser0733/proofloop` + `/plugin install proofloop` from GitHub in a fresh home (see `runs/plugin-install-remote-test.log` / `runs/plugin-install-remote-tui.log`) and with a local marketplace path (see `runs/plugin-install-test.log`).
 
 Portable ZIP for Desktop import (Plugins → New → Import plugin):
 

@@ -1,0 +1,18 @@
+# ProofLoop Step Code plugin remote GitHub marketplace install test
+date_utc: 2026-12-31T07:10:06Z
+step_cli_version: 0.3.1
+home: /home/hatch/workspace/proofloop/.local/home-remote-test2 (fresh)
+commands_driven_via_pty:
+  /plugin marketplace add Kaiser0733/proofloop
+  /plugin install proofloop
+  /plugin marketplace list
+tui_output: Added marketplace 'proofloop'.
+tui_output: Installed proofloop from proofloop to /home/hatch/workspace/proofloop/.local/home-remote-test2/.stepcode/plugins/proofloop.
+tui_output: proofloop            https://github.com/Kaiser0733/proofloop.git
+cloned_repo_commit: 300eb52 ProofLoop: Step Code plugin that proves web-app done claims with video and Step 5 verdicts
+cloned_repo_remote: https://github.com/Kaiser0733/proofloop.git
+installed_file: step.plugin.json exists=True
+installed_file: skills/proofloop/SKILL.md exists=True
+installed_file: commands/proof.md exists=True
+installed_file: src/loop.js exists=True
+raw_tui_log: runs/plugin-install-remote-tui.log
