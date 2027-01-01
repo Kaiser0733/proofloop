@@ -1,4 +1,9 @@
-ProofLoop run pl-myaxkk9n-s0gt2 · scenario="ledgerly-broken-login" · judge=mock · maxLoops=3
+
+> proofloop@0.1.0 demo:mock
+> node demo/reset.js && node bin/proofloop.js verify --scenario demo/scenarios/broken-login.json --request-file demo/scenarios/request.md --done-file demo/scenarios/done-broken.md --judge mock --mock-outcomes fail,pass --fix-cmd "node demo/apply-fix.js" --out runs/mock-demo --force
+
+Ledgerly demo reset: variant=broken (default, no .variant file)
+ProofLoop run pl-myd49tw6-9tln2 · scenario="ledgerly-broken-login" · judge=mock · maxLoops=3
 extracted 7 claims:
   C1: Valid demo credentials (demo@ledgerly.test / ledger123) now sign in and land on the /dashboard page.
   C2: After sign-in, the dashboard shows "Welcome back, Demo User" with the available balance of $4,250.00.
@@ -9,10 +14,10 @@ extracted 7 claims:
   C7: On a 390px phone viewport, the login page renders without horizontal scrolling and the form stays usable.
 
 === Attempt 1/3: recording walkthrough ===
-starting app: node demo/app/server.js --port 4173 (cwd=/home/hatch/workspace/proofloop)
-[+193ms] app server ready
+starting app: node demo/app/server.js --port 4173 (cwd=/home/hatch/workspace/fastpotify-android/.tmp/proofloop-work)
+[+361ms] app server ready
 launching Chromium (/opt/hatch/bin/hatch-chromium-sandbox) headless=true
-[+3132ms] browser launched (/opt/hatch/bin/hatch-chromium-sandbox)
+[+2445ms] browser launched (/opt/hatch/bin/hatch-chromium-sandbox)
 local bridge enabled for http://127.0.0.1:4173/** (loopback app served via Node fetch)
 step 01 Open /login at 1280x720
 step 02 Click Sign in with empty form
@@ -35,13 +40,16 @@ step 18 Second sign-in attempt with valid credentials
 step 19 Refresh after second sign in
 step 20 Switch to 390x844 phone viewport
 step 21 Open /login at 390px phone viewport
-[+21663ms] frame capture stopped (116 frames, 1 failed)
-[+21664ms] pending network responses settled
-[+21764ms] browser context closed
-[+22292ms] browser closed
-stitching 116 captured frames -> 182 frames @10fps -> video.mp4 (1280x720, ~18.2s)
-[+29487ms] video assembled (18200ms, 158KB)
-recording complete: 21 steps, 13 keyframes, 3 console lines, 12 network events, video 18200ms (158KB)
+step 22 Mobile 390px: type demo email
+step 23 Mobile 390px: type demo password
+step 24 Mobile 390px: Sign in with valid credentials
+[+24362ms] frame capture stopped (144 frames, 2 failed)
+[+24362ms] pending network responses settled
+[+24383ms] browser context closed
+[+24497ms] browser closed
+stitching 144 captured frames -> 215 frames @10fps -> video.mp4 (1280x720, ~21.4s)
+[+27278ms] video assembled (21500ms, 167KB)
+recording complete: 24 steps, 15 keyframes, 4 console lines, 13 network events, video 21500ms (167KB)
 === Attempt 1/3: judging 7 claims with MOCK judge ===
 verdict: FAIL — 6/7 passed · agent claim contradicted
   C1 FAIL       00:00  Valid demo credentials (demo@ledgerly.test / ledger123) now sign in and land on the /dashboard page.
@@ -52,15 +60,15 @@ verdict: FAIL — 6/7 passed · agent claim contradicted
   C6 PASS       00:00  The Sign out button on the dashboard returns to the login screen, and refreshing afterwards no longer shows the dashboard.
   C7 PASS       00:00  On a 390px phone viewport, the login page renders without horizontal scrolling and the form stays usable.
   summary: MOCK judge (fail): offline plumbing verdict. Not a Step 5 result.
-fix instruction written: /home/hatch/workspace/proofloop/runs/mock-demo/attempt-1/fix-instruction.md
+fix instruction written: /home/hatch/workspace/fastpotify-android/.tmp/proofloop-work/runs/mock-demo/attempt-1/fix-instruction.md
 running fix command: node demo/apply-fix.js
 fix command succeeded (exit 0) -> fix-attempt-1.log
 
 === Attempt 2/3: recording walkthrough ===
-starting app: node demo/app/server.js --port 4173 (cwd=/home/hatch/workspace/proofloop)
-[+1017ms] app server ready
+starting app: node demo/app/server.js --port 4173 (cwd=/home/hatch/workspace/fastpotify-android/.tmp/proofloop-work)
+[+323ms] app server ready
 launching Chromium (/opt/hatch/bin/hatch-chromium-sandbox) headless=true
-[+11812ms] browser launched (/opt/hatch/bin/hatch-chromium-sandbox)
+[+2634ms] browser launched (/opt/hatch/bin/hatch-chromium-sandbox)
 local bridge enabled for http://127.0.0.1:4173/** (loopback app served via Node fetch)
 step 01 Open /login at 1280x720
 step 02 Click Sign in with empty form
@@ -83,13 +91,16 @@ step 18 Second sign-in attempt with valid credentials
 step 19 Refresh after second sign in
 step 20 Switch to 390x844 phone viewport
 step 21 Open /login at 390px phone viewport
-[+48109ms] frame capture stopped (108 frames, 0 failed)
-[+48109ms] pending network responses settled
-[+48304ms] browser context closed
-[+49007ms] browser closed
-stitching 108 captured frames -> 352 frames @10fps -> video.mp4 (1280x720, ~35.1s)
-[+58307ms] video assembled (35200ms, 416KB)
-recording complete: 21 steps, 13 keyframes, 1 console lines, 20 network events, video 35200ms (416KB)
+step 22 Mobile 390px: type demo email
+step 23 Mobile 390px: type demo password
+step 24 Mobile 390px: Sign in with valid credentials
+[+22549ms] frame capture stopped (155 frames, 1 failed)
+[+22549ms] pending network responses settled
+[+22586ms] browser context closed
+[+22690ms] browser closed
+stitching 155 captured frames -> 196 frames @10fps -> video.mp4 (1280x720, ~19.5s)
+[+25075ms] video assembled (19600ms, 307KB)
+recording complete: 24 steps, 15 keyframes, 1 console lines, 23 network events, video 19600ms (307KB)
 === Attempt 2/3: judging 7 claims with MOCK judge ===
 verdict: PASS — 7/7 passed
   C1 PASS       00:00  Valid demo credentials (demo@ledgerly.test / ledger123) now sign in and land on the /dashboard page.
@@ -100,7 +111,7 @@ verdict: PASS — 7/7 passed
   C6 PASS       00:00  The Sign out button on the dashboard returns to the login screen, and refreshing afterwards no longer shows the dashboard.
   C7 PASS       00:00  On a 390px phone viewport, the login page renders without horizontal scrolling and the form stays usable.
   summary: MOCK judge (pass): offline plumbing verdict. Not a Step 5 result.
-PASS: all claims verified. Receipt: /home/hatch/workspace/proofloop/runs/mock-demo/attempt-2/receipt/index.html
+PASS: all claims verified. Receipt: /home/hatch/workspace/fastpotify-android/.tmp/proofloop-work/runs/mock-demo/attempt-2/receipt/index.html
 
-run complete: overall=pass attempts=2 fixLoops=1 -> /home/hatch/workspace/proofloop/runs/mock-demo/run.json
+run complete: overall=pass attempts=2 fixLoops=1 -> /home/hatch/workspace/fastpotify-android/.tmp/proofloop-work/runs/mock-demo/run.json
 NOTE: this run used the MOCK judge. It is an offline plumbing test, not a Step 5 verdict.

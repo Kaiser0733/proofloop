@@ -1,0 +1,21 @@
+{
+  "schema": "proofloop.claims.v1",
+  "runId": "pl-myd4b4zv-2pco4",
+  "extractedAt": "2027-01-01T14:58:27.983Z",
+  "extraction": {
+    "mode": "mock",
+    "model": "mock",
+    "mock": true,
+    "latencyMs": 0,
+    "usage": null,
+    "note": "Offline mock extraction: not Step 5."
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "text": "Login works",
+      "category": "flow",
+      "how_to_verify": null
+    }
+  ]
+}

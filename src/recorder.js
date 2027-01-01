@@ -6,6 +6,19 @@ import { ensureDir, exists, formatClock, readJson, sleep, truncate, writeJson } 
 import { convertWebmToMp4, stitchFramesToMp4 } from './video.js';
 
 const DEFAULT_VIEWPORT = { width: 1280, height: 720 };
+const EVIDENCE_LIMITS = { console: 2000, pageErrors: 500, network: 2000, deadClicks: 500 };
+
+function pushLimited(evidence, key, item) {
+  if (!Array.isArray(evidence[key])) evidence[key] = [];
+  const limit = EVIDENCE_LIMITS[key];
+  if (limit && evidence[key].length >= limit) {
+    if (!evidence.truncated) evidence.truncated = {};
+    evidence.truncated[key] = (evidence.truncated[key] || 0) + 1;
+    return false;
+  }
+  evidence[key].push(item);
+  return true;
+}
 
 export function loadScenario(scenarioPath) {
   const file = path.resolve(scenarioPath);
@@ -134,28 +147,75 @@ async function killChild(child, state) {
   await sleep(100);
 }
 
-function sanitizeBody(text, { redactKeys = /pass(word)?|secret|token|authorization/i } = {}) {
+const SENSITIVE_KEY_RE = /pass(word)?|secret|token|authorization|api[-_]?key|session|cookie|otp|pin/i;
+
+function scrubSensitiveValue(value) {
+  if (typeof value === 'string') return `<redacted:${value.length}chars>`;
+  return '<redacted>';
+}
+
+function scrubObject(value, redactKeys) {
+  if (Array.isArray(value)) return value.map((v) => scrubObject(v, redactKeys));
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (redactKeys.test(k)) out[k] = scrubSensitiveValue(v);
+      else out[k] = scrubObject(v, redactKeys);
+    }
+    return out;
+  }
+  return value;
+}
+
+function sanitizeBody(text, { redactKeys = SENSITIVE_KEY_RE } = {}) {
   if (text === null || text === undefined || text === '') return null;
   const raw = String(text);
   try {
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === 'object') {
-      const scrub = (value) => {
-        if (Array.isArray(value)) return value.map(scrub);
-        if (value && typeof value === 'object') {
-          const out = {};
-          for (const [k, v] of Object.entries(value)) {
-            if (redactKeys.test(k) && typeof v === 'string') out[k] = `<redacted:${v.length}chars>`;
-            else out[k] = scrub(v);
-          }
-          return out;
-        }
-        return value;
-      };
-      return truncate(JSON.stringify(scrub(parsed)), 900);
+      return truncate(JSON.stringify(scrubObject(parsed, redactKeys)), 900);
     }
   } catch { /* not JSON */ }
-  return truncate(raw, 500);
+  // application/x-www-form-urlencoded request bodies (browser forms, OAuth callbacks).
+  if (/^[^=&\s]+=[^&]*(?:&[^=&\s]+=[^&]*)*$/.test(raw)) {
+    const params = new URLSearchParams(raw);
+    const parts = [];
+    for (const [k, v] of params) {
+      const val = redactKeys.test(k) ? scrubSensitiveValue(v) : v;
+      parts.push(`${encodeURIComponent(k)}=${encodeURIComponent(val)}`);
+    }
+    return truncate(parts.join('&'), 500);
+  }
+  const scrubbed = raw.replace(
+    /((?:pass(?:word)?|secret|token|authorization|api[-_]?key|session|cookie|otp|pin)\s*[=:]\s*)([^&\s,;]+)/gi,
+    (_, prefix, value) => `${prefix}${scrubSensitiveValue(value)}`,
+  );
+  return truncate(scrubbed, 500);
+}
+
+function sanitizeUrl(rawUrl) {
+  const raw = String(rawUrl ?? '');
+  const isAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(raw);
+  try {
+    const u = isAbsolute ? new URL(raw) : new URL(raw, 'http://proofloop.invalid');
+    if (u.search) {
+      const params = new URLSearchParams(u.search);
+      let changed = false;
+      for (const [k, v] of params) {
+        if (SENSITIVE_KEY_RE.test(k)) {
+          params.set(k, `<redacted:${v.length}chars>`);
+          changed = true;
+        }
+      }
+      if (changed) u.search = params.toString();
+    }
+    if (isAbsolute) return u.toString();
+    if (raw.startsWith('?')) return `${u.search}${u.hash}`;
+    if (raw.startsWith('/')) return `${u.pathname}${u.search}${u.hash}`;
+    return `${u.pathname.replace(/^\//, '')}${u.search}${u.hash}`;
+  } catch {
+    return raw;
+  }
 }
 
 async function updateOverlay(page, label, tMs) {
@@ -200,7 +260,13 @@ async function snapshotDom(page) {
     return await page.evaluate(() => {
       const de = document.documentElement;
       const body = document.body;
+      // Recorder overlays are not part of the app DOM and must never affect
+      // visible-text comparisons (dead-click detection) or judge evidence.
+      const own = Array.from(document.querySelectorAll('#__proofloop_overlay, #__proofloop_click, #__proofOverlayStyle'));
+      const prevDisplay = own.map((el) => el.style.display);
+      own.forEach((el) => { el.style.display = 'none'; });
       const text = (body?.innerText || '').replace(/\s+/g, ' ').trim();
+      own.forEach((el, i) => { el.style.display = prevDisplay[i]; });
       return {
         url: location.href,
         title: document.title || '',
@@ -268,7 +334,7 @@ class FrameGrabber {
           }
           const file = path.join(this.framesDir, `frame_${String(++this.counter).padStart(6, '0')}.jpg`);
           try {
-            await this.page.screenshot({ path: file, type: 'jpeg', quality: this.quality, timeout: 2500, animations: 'allow' });
+            await this.page.screenshot({ path: file, type: 'jpeg', quality: this.quality, timeout: 2500, animations: 'allow', caret: 'initial' });
             this.frames.push({ file, tMs });
           } catch {
             this.failures++;
@@ -283,7 +349,7 @@ class FrameGrabber {
   async checkpoint(file) {
     return this.#enqueue(async () => {
       try {
-        await this.page.screenshot({ path: file, type: 'jpeg', quality: 88, timeout: 6000, animations: 'allow' });
+        await this.page.screenshot({ path: file, type: 'jpeg', quality: 88, timeout: 6000, animations: 'allow', caret: 'initial' });
         return true;
       } catch {
         return false;
@@ -305,13 +371,94 @@ function safeName(name) {
 
 function describeAction(action) {
   const a = { type: action.type };
-  for (const key of ['selector', 'path', 'url', 'key', 'name', 'width', 'height', 'ms', 'optional', 'check']) {
-    if (action[key] !== undefined) a[key] = action[key];
+  for (const key of ['selector', 'path', 'url', 'key', 'name', 'width', 'height', 'ms', 'optional', 'check', 'checkpoint']) {
+    if (action[key] !== undefined) {
+      a[key] = (key === 'path' || key === 'url') ? sanitizeUrl(action[key]) : action[key];
+    }
   }
   if (action.type === 'fill') {
-    a.value = action.mask ? '••••••••' : String(action.value ?? '');
+    const sensitive = action.mask === true || SENSITIVE_KEY_RE.test(String(action.selector || ''));
+    if (sensitive) {
+      a.value = '••••••••';
+      a.masked = true;
+    } else {
+      a.value = String(action.value ?? '');
+    }
   }
   return a;
+}
+
+async function launchChromiumWithRetry(chromium, launchOptions, log) {
+  let lastError;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await chromium.launch(launchOptions);
+    } catch (err) {
+      lastError = err;
+      if (attempt === 0) {
+        log(`Chromium launch failed (${truncate(err?.message || String(err), 200)}); retrying once`);
+        await sleep(400);
+      }
+    }
+  }
+  throw lastError;
+}
+
+function markUnfinishedNetwork(evidence) {
+  for (const entry of evidence.network || []) {
+    if (entry.pending) entry.unfinishedAtStop = true;
+  }
+}
+
+function finalizePendingNetwork(evidence) {
+  for (const entry of evidence.network || []) {
+    if (entry.pending || entry.unfinishedAtStop) {
+      entry.failure = 'timeout: response did not complete before recording ended';
+      entry.ok = false;
+      entry.timedOut = true;
+      entry.pending = false;
+      delete entry.unfinishedAtStop;
+    }
+  }
+}
+
+function navRetrySettings(scenario, action) {
+  const defaults = scenario.retry && typeof scenario.retry === 'object' ? scenario.retry : {};
+  const raw = action.retries !== undefined ? action.retries : defaults.navigationRetries;
+  const parsed = Number(raw);
+  const retries = Number.isFinite(parsed) ? Math.max(0, Math.min(5, Math.floor(parsed))) : 1;
+  const delayRaw = action.retryDelayMs !== undefined ? action.retryDelayMs : defaults.delayMs;
+  const delayMs = Number.isFinite(Number(delayRaw)) ? Math.max(0, Number(delayRaw)) : 300;
+  return { retries, delayMs };
+}
+
+async function runNavigationWithRetry(fn, { retries, delayMs, log, label }) {
+  let attempts = 0;
+  let lastError = null;
+  let lastResponse = null;
+  const statuses = [];
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    attempts++;
+    try {
+      const response = await fn();
+      lastResponse = response;
+      const status = response?.status() ?? null;
+      statuses.push(status);
+      if (status !== null && status >= 500 && attempt < retries) {
+        log(`${label}: HTTP ${status}; retrying (${attempt + 1}/${retries})`);
+        await sleep(delayMs);
+        continue;
+      }
+      return { response, attempts, statuses, lastError: null };
+    } catch (err) {
+      lastError = err;
+      statuses.push(null);
+      if (attempt >= retries) break;
+      log(`${label}: ${truncate(err?.message || String(err), 160)}; retrying (${attempt + 1}/${retries})`);
+      await sleep(delayMs);
+    }
+  }
+  return { response: lastResponse, attempts, statuses, lastError };
 }
 
 export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = process.cwd(), options = {}, log = () => {} }) {
@@ -324,7 +471,7 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
   if (!['frames', 'native'].includes(videoMode)) throw new Error(`Unknown video mode: ${videoMode}`);
   const width = Number(scenario.video?.width || DEFAULT_VIEWPORT.width);
   const height = Number(scenario.video?.height || DEFAULT_VIEWPORT.height);
-  const fps = Number(scenario.video?.fps || options.fps || 10);
+  const fps = Math.max(1, Math.min(30, Number(scenario.video?.fps || options.fps || 10) || 10));
   const startedAt = new Date().toISOString();
   const runId = scenario.runId || options.runId || null;
 
@@ -333,7 +480,7 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
     runId,
     scenario: scenario.name || path.basename(scenarioPath || 'scenario'),
     scenarioDescription: scenario.description || null,
-    appUrl: scenario.app.url,
+    appUrl: sanitizeUrl(scenario.app.url),
     startedAt,
     durationMs: 0,
     video: { mode: videoMode, width, height, fps, file: 'video.mp4', durationMs: null, size: null },
@@ -346,6 +493,7 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
     deadClicks: [],
     checks: [],
     errors: [],
+    truncated: { console: 0, pageErrors: 0, network: 0, deadClicks: 0 },
     recorder: {
       node: process.version,
       platform: process.platform,
@@ -364,7 +512,7 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
   const requestStarts = new Map();
   let nativeVideoDir = null;
   let nativeWebmPath = null;
-  const nativeT0 = Date.now();
+  let nativeT0 = null;
   const phaseT0 = Date.now();
   const phase = (label) => log(`[+${Date.now() - phaseT0}ms] ${label}`);
   let currentLabel = scenario.name || 'ProofLoop walkthrough';
@@ -376,11 +524,11 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
     const executablePath = findChromeExecutable(options.chrome);
     const launchArgs = ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'];
     log(`launching Chromium (${executablePath || 'playwright bundled'}) headless=${options.headless !== false}`);
-    browser = await chromium.launch({
+    browser = await launchChromiumWithRetry(chromium, {
       executablePath,
       headless: options.headless !== false,
       args: launchArgs,
-    });
+    }, log);
     phase(`browser launched (${executablePath || 'playwright-bundled'})`);
     evidence.browser = {
       version: browser.version(),
@@ -406,12 +554,20 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
       evidence.browser.localBridge = true;
     }
     page = await context.newPage();
+    if (videoMode === 'native') nativeT0 = Date.now();
     page.setDefaultTimeout(15000);
     page.setDefaultNavigationTimeout(20000);
 
+    page.on('crash', () => {
+      const base = videoMode === 'native' ? nativeT0 : t0;
+      const message = 'Page crashed (renderer process terminated)';
+      pushLimited(evidence, 'pageErrors', { tMs: base ? Date.now() - base : 0, message, stack: null });
+      evidence.errors.push({ stepId: 'page', tMs: base ? Date.now() - base : 0, message });
+    });
+
     page.on('console', (msg) => {
       const base = videoMode === 'native' ? nativeT0 : t0;
-      evidence.console.push({
+      pushLimited(evidence, 'console', {
         tMs: base ? Date.now() - base : 0,
         type: msg.type(),
         text: truncate(msg.text(), 1200),
@@ -420,7 +576,7 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
     });
     page.on('pageerror', (err) => {
       const base = videoMode === 'native' ? nativeT0 : t0;
-      evidence.pageErrors.push({
+      pushLimited(evidence, 'pageErrors', {
         tMs: base ? Date.now() - base : 0,
         message: truncate(err?.message || String(err), 1500),
         stack: err?.stack ? truncate(err.stack, 2500) : null,
@@ -432,14 +588,15 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
       const tracked = req.resourceType() === 'document' || req.url().includes('/api/');
       const startInfo = { tMs, startedAt: Date.now(), index: -1 };
       if (tracked) {
-        startInfo.index = evidence.network.length;
-        evidence.network.push({
-          tMs, method: req.method(), url: req.url(),
-          path: (() => { try { return new URL(req.url()).pathname; } catch { return req.url(); } })(),
+        const safeUrl = sanitizeUrl(req.url());
+        const entry = {
+          tMs, method: req.method(), url: safeUrl,
+          path: (() => { try { return new URL(req.url()).pathname; } catch { return safeUrl; } })(),
           resourceType: req.resourceType(), status: null, ok: null, failure: null,
           durationMs: null, requestBody: sanitizeBody(req.postData()), responseBody: null,
           pending: true,
-        });
+        };
+        if (pushLimited(evidence, 'network', entry)) startInfo.index = evidence.network.length - 1;
       }
       requestStarts.set(req, startInfo);
     });
@@ -502,7 +659,7 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
       let ok = false;
       if (grabber) ok = await grabber.checkpoint(file);
       else {
-        try { await page.screenshot({ path: file, type: 'jpeg', quality: 88, timeout: 6000 }); ok = true; } catch { ok = false; }
+        try { await page.screenshot({ path: file, type: 'jpeg', quality: 88, timeout: 6000, caret: 'initial' }); ok = true; } catch { ok = false; }
       }
       if (!ok) return null;
       keyframeCounter++;
@@ -542,22 +699,39 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
         switch (action.type) {
           case 'goto': {
             const url = resolveUrl(scenario.app.url, action.path || action.url || '/');
-            const resp = await page.goto(url, { waitUntil: action.waitUntil || 'domcontentloaded', timeout: action.timeoutMs || 20000 });
+            const retryCfg = navRetrySettings(scenario, action);
+            const nav = await runNavigationWithRetry(
+              () => page.goto(url, { waitUntil: action.waitUntil || 'domcontentloaded', timeout: action.timeoutMs || 20000 }),
+              { ...retryCfg, log, label: `goto ${url}` },
+            );
+            if (nav.lastError) throw nav.lastError;
             await page.waitForTimeout(action.settleMs ?? 400);
-            step.result = { finalUrl: page.url(), status: resp?.status() ?? null };
+            step.result = {
+              finalUrl: sanitizeUrl(page.url()),
+              status: nav.response?.status() ?? null,
+              attempts: nav.attempts,
+              statuses: nav.statuses,
+            };
             break;
           }
           case 'fill': {
             const locator = page.locator(action.selector).first();
-            await locator.waitFor({ state: 'visible', timeout: action.timeoutMs || 4000 });
+            const timeout = action.timeoutMs || 4000;
+            await locator.waitFor({ state: 'visible', timeout });
             const type = await locator.getAttribute('type').catch(() => null);
-            const isPassword = action.mask === true || /password/i.test(type || '') || /password/i.test(action.selector || '');
+            const isPassword = action.mask === true
+              || /password/i.test(type || '')
+              || SENSITIVE_KEY_RE.test(String(action.selector || ''));
             const value = String(action.value ?? '');
+            if (isPassword) {
+              step.action.value = '••••••••';
+              step.action.masked = true;
+            }
             if (action.delayMs === 0) {
-              await locator.fill(value);
+              await locator.fill(value, { timeout });
             } else {
-              await locator.click();
-              await locator.fill('');
+              await locator.click({ timeout });
+              await locator.fill('', { timeout });
               if (value.length) await locator.pressSequentially(value, { delay: action.delayMs ?? 45 });
             }
             step.action.value = isPassword ? '••••••••' : value;
@@ -567,6 +741,13 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
           }
           case 'click': {
             const locator = page.locator(action.selector).first();
+            const timeout = action.timeoutMs || 5000;
+            if (action.optional) {
+              const optionalWaitMs = Number(action.optionalWaitMs || 0);
+              if (optionalWaitMs > 0) await locator.waitFor({ state: 'visible', timeout: optionalWaitMs }).catch(() => {});
+            } else {
+              await locator.waitFor({ state: 'visible', timeout });
+            }
             const count = await locator.count();
             const visible = count > 0 ? await locator.isVisible().catch(() => false) : false;
             if (!visible) {
@@ -577,31 +758,33 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
               }
               throw new Error(`Click target not found or not visible: ${action.selector}`);
             }
-            const before = { url: page.url(), text: (await snapshotDom(page))?.visibleText || '', net: evidence.network.length, consoleErrors: evidence.console.filter((c) => c.type === 'error').length, pageErrors: evidence.pageErrors.length };
-            await armMutations(page);
+            const beforeUrlRaw = page.url();
+            const before = { url: sanitizeUrl(beforeUrlRaw), text: (await snapshotDom(page))?.visibleText || '', net: evidence.network.length, consoleErrors: evidence.console.filter((c) => c.type === 'error').length, pageErrors: evidence.pageErrors.length };
             await flashClick(page, locator);
+            await armMutations(page);
             const clickT = now();
-            await locator.click({ timeout: action.timeoutMs || 5000 });
+            await locator.click({ timeout });
             if (action.detectDeadClick !== false) {
               await page.waitForTimeout(action.deadClickWaitMs ?? 450);
               const afterDom = await snapshotDom(page);
+              const afterUrlRaw = page.url();
               const after = {
-                url: page.url(),
+                url: sanitizeUrl(afterUrlRaw),
                 text: afterDom?.visibleText || '',
                 mutations: await page.evaluate(() => window.__plMutations ?? 0).catch(() => -1),
                 net: evidence.network.length,
                 consoleErrors: evidence.console.filter((c) => c.type === 'error').length,
                 pageErrors: evidence.pageErrors.length,
               };
-              const changed = after.url !== before.url
+              const changed = afterUrlRaw !== beforeUrlRaw
                 || after.mutations > 0
                 || after.net > before.net
                 || after.consoleErrors > before.consoleErrors
                 || after.pageErrors > before.pageErrors
                 || after.text !== before.text;
-              step.result = { clicked: true, clickedAtMs: clickT, urlBefore: before.url, urlAfter: after.url, urlChanged: after.url !== before.url, mutations: after.mutations, networkEvents: after.net - before.net, newConsoleErrors: after.consoleErrors - before.consoleErrors, newPageErrors: after.pageErrors - before.pageErrors, textChanged: after.text !== before.text, deadClick: !changed };
+              step.result = { clicked: true, clickedAtMs: clickT, urlBefore: before.url, urlAfter: after.url, urlChanged: afterUrlRaw !== beforeUrlRaw, mutations: after.mutations, networkEvents: after.net - before.net, newConsoleErrors: after.consoleErrors - before.consoleErrors, newPageErrors: after.pageErrors - before.pageErrors, textChanged: after.text !== before.text, deadClick: !changed };
               if (!changed) {
-                evidence.deadClicks.push({
+                pushLimited(evidence, 'deadClicks', {
                   stepId: step.id,
                   selector: action.selector,
                   label: step.label,
@@ -638,15 +821,25 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
             break;
           }
           case 'reload': {
-            const resp = await page.reload({ waitUntil: action.waitUntil || 'domcontentloaded', timeout: action.timeoutMs || 20000 });
+            const retryCfg = navRetrySettings(scenario, action);
+            const nav = await runNavigationWithRetry(
+              () => page.reload({ waitUntil: action.waitUntil || 'domcontentloaded', timeout: action.timeoutMs || 20000 }),
+              { ...retryCfg, log, label: 'reload' },
+            );
+            if (nav.lastError) throw nav.lastError;
             await page.waitForTimeout(action.settleMs ?? 600);
-            step.result = { finalUrl: page.url(), status: resp?.status() ?? null };
+            step.result = {
+              finalUrl: sanitizeUrl(page.url()),
+              status: nav.response?.status() ?? null,
+              attempts: nav.attempts,
+              statuses: nav.statuses,
+            };
             break;
           }
           case 'goBack': {
             const resp = await page.goBack({ waitUntil: 'domcontentloaded', timeout: action.timeoutMs || 10000 }).catch(() => null);
             await page.waitForTimeout(action.settleMs ?? 500);
-            step.result = { wentBack: Boolean(resp), finalUrl: page.url(), status: resp?.status() ?? null };
+            step.result = { wentBack: Boolean(resp), finalUrl: sanitizeUrl(page.url()), status: resp?.status() ?? null };
             break;
           }
           case 'setViewport': {
@@ -665,14 +858,19 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
       } catch (err) {
         step.error = truncate(err?.message || String(err), 600);
         step.note = step.note || 'Action failed during recording; remaining steps continued.';
+        if (action.type === 'fill') {
+          step.action.value = '••••••••';
+          step.action.masked = true;
+        }
         evidence.errors.push({ stepId: step.id, tMs: now(), message: step.error });
       }
 
       step.endedAtMs = now();
       step.viewport = getViewport();
       const dom = await snapshotDom(page);
+      if (dom && dom.url) dom.url = sanitizeUrl(dom.url);
       step.dom = dom;
-      step.url = dom?.url || (() => { try { return page.url(); } catch { return null; } })();
+      step.url = dom?.url || (() => { try { return sanitizeUrl(page.url()); } catch { return null; } })();
       step.title = dom?.title || null;
       if (action.check === 'no-horizontal-overflow' && dom) {
         evidence.checks.push({
@@ -683,8 +881,9 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
           detail: `viewport=${step.viewport.width}x${step.viewport.height}, scrollWidth=${dom.scrollWidth}, innerWidth=${dom.innerWidth}`,
         });
       }
-      if (action.checkpoint) {
-        step.screenshot = await captureCheckpoint(action, step, action.checkpointLabel || step.label);
+      if (action.checkpoint || action.type === 'screenshot') {
+        const captureAction = action.checkpoint ? action : { ...action, checkpoint: action.name || action.checkpoint || step.id };
+        step.screenshot = await captureCheckpoint(captureAction, step, action.checkpointLabel || step.label);
       }
       step.durationMs = Date.now() - stepStart;
       evidence.steps.push(step);
@@ -703,6 +902,7 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
       evidence.video.height = height;
       evidence.durationMs = now();
       await Promise.race([Promise.allSettled(pendingResponses), sleep(2000)]);
+      markUnfinishedNetwork(evidence);
       phase('pending network responses settled');
       await context.close();
       context = null;
@@ -723,6 +923,7 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
     } else {
       evidence.durationMs = now();
       await Promise.race([Promise.allSettled(pendingResponses), sleep(2000)]);
+      markUnfinishedNetwork(evidence);
       const videoHandle = page.video();
       await context.close();
       context = null;
@@ -746,9 +947,11 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
       if (!options.keepNative) fs.rmSync(nativeVideoDir, { recursive: true, force: true });
     }
 
+    finalizePendingNetwork(evidence);
+
     // Sort event logs by timestamp and drop internal pending flag.
     evidence.network = evidence.network
-      .map(({ pending, ...rest }) => rest)
+      .map(({ pending, unfinishedAtStop, ...rest }) => rest)
       .sort((a, b) => a.tMs - b.tMs);
     evidence.console.sort((a, b) => a.tMs - b.tMs);
     evidence.pageErrors.sort((a, b) => a.tMs - b.tMs);
@@ -760,6 +963,17 @@ export async function recordAttempt({ scenario, scenarioPath, outDir, cwd = proc
     try { if (grabber) await grabber.stop(); } catch {}
     try { if (context) await context.close(); } catch {}
     try { if (browser) await browser.close(); } catch {}
+    try {
+      const base = videoMode === 'native' ? nativeT0 : t0;
+      evidence.durationMs = base ? Date.now() - base : 0;
+      const message = truncate(err?.message || String(err), 1500);
+      evidence.errors.push({ stepId: 'recorder', tMs: evidence.durationMs, message });
+      finalizePendingNetwork(evidence);
+      evidence.network = evidence.network.map(({ pending, unfinishedAtStop, ...rest }) => rest).sort((a, b) => a.tMs - b.tMs);
+      evidence.console.sort((a, b) => a.tMs - b.tMs);
+      evidence.pageErrors.sort((a, b) => a.tMs - b.tMs);
+      writeJson(path.join(resolvedOut, 'evidence.json'), evidence);
+    } catch { /* best-effort partial evidence */ }
     throw err;
   } finally {
     try { if (server) await server.stop(); } catch {}
@@ -785,29 +999,186 @@ function isLoopbackUrl(rawUrl) {
  * status codes, bodies, console errors, and request/response events while
  * letting the browser run fully sandboxed. Non-loopback URLs are not bridged.
  */
+function parseSetCookieHeader(raw, requestUrl) {
+  const parts = String(raw || '').split(';').map((x) => x.trim()).filter(Boolean);
+  if (!parts.length) return null;
+  const first = parts.shift();
+  const eq = first.indexOf('=');
+  if (eq <= 0) return null;
+  let u;
+  try { u = new URL(requestUrl); } catch { return null; }
+  const cookie = {
+    name: first.slice(0, eq).trim(),
+    value: first.slice(eq + 1).trim(),
+    domain: u.hostname,
+    path: '/',
+  };
+  for (const attr of parts) {
+    const i = attr.indexOf('=');
+    const key = (i === -1 ? attr : attr.slice(0, i)).trim().toLowerCase();
+    const val = i === -1 ? '' : attr.slice(i + 1).trim();
+    if (key === 'path' && val) cookie.path = val;
+    else if (key === 'domain' && val) cookie.domain = val.replace(/^\./, '');
+    else if (key === 'expires' && val) {
+      const t = Date.parse(val);
+      if (Number.isFinite(t)) cookie.expires = Math.floor(t / 1000);
+    } else if (key === 'max-age' && val !== '') {
+      const sec = Number(val);
+      if (Number.isFinite(sec)) cookie.expires = Math.floor(Date.now() / 1000) + sec;
+    } else if (key === 'httponly') cookie.httpOnly = true;
+    else if (key === 'secure') cookie.secure = true;
+    else if (key === 'samesite' && val) {
+      const s = val.toLowerCase();
+      cookie.sameSite = s === 'none' ? 'None' : s === 'strict' ? 'Strict' : 'Lax';
+    }
+  }
+  return cookie;
+}
+
+function updateCookieHeader(cookieHeader, setCookies) {
+  const jar = new Map();
+  for (const part of String(cookieHeader || '').split(';')) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    const eq = trimmed.indexOf('=');
+    if (eq > 0) jar.set(trimmed.slice(0, eq).trim(), trimmed.slice(eq + 1).trim());
+  }
+  for (const raw of setCookies) {
+    const first = String(raw || '').split(';')[0];
+    const eq = first.indexOf('=');
+    if (eq > 0) jar.set(first.slice(0, eq).trim(), first.slice(eq + 1).trim());
+  }
+  return Array.from(jar.entries()).map(([k, v]) => `${k}=${v}`).join('; ');
+}
+
+async function addCookiesToContext(context, cookieRecords, log) {
+  if (!cookieRecords.length) return;
+  const parsed = [];
+  for (const { raw, url } of cookieRecords) {
+    const cookie = parseSetCookieHeader(raw, url);
+    if (cookie) parsed.push(cookie);
+  }
+  if (!parsed.length) return;
+  try {
+    await context.addCookies(parsed);
+  } catch (err) {
+    log(`local bridge cookie warning: ${err?.message || err}`);
+    for (const cookie of parsed) {
+      try { await context.addCookies([cookie]); } catch { /* ignore a single bad cookie */ }
+    }
+  }
+}
+
+function filterRequestHeaders(headers) {
+  const out = {};
+  const drop = new Set(['host', 'content-length', 'accept-encoding', 'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'proxy-connection', 'te']);
+  for (const [k, v] of Object.entries(headers || {})) {
+    if (!drop.has(k.toLowerCase())) out[k] = v;
+  }
+  return out;
+}
+
+async function fetchWithTransportRetry(url, opts, { retries = 2, timeoutMs = null } = {}) {
+  let lastErr;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const signal = timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined;
+      return await fetch(url, { ...opts, ...(signal ? { signal } : {}) });
+    } catch (err) {
+      lastErr = err;
+      if (attempt >= retries) break;
+      await sleep(150 * (attempt + 1));
+    }
+  }
+  throw lastErr;
+}
+
+/**
+ * Bridge loopback app URLs through Node's fetch.
+ *
+ * Some Chromium builds (including the Hatch VM's sandboxed Chromium, which runs
+ * in a network namespace with no route to the host loopback) block or fail
+ * direct http://127.0.0.1 navigations. Intercepting requests in Playwright and
+ * fulfilling them from a real HTTP request to the app server preserves HTTP
+ * status codes, bodies, console errors, and request/response events while
+ * letting the browser run fully sandboxed. Non-loopback URLs are not bridged.
+ */
 async function installLocalBridge(context, appUrl, log) {
   const base = String(appUrl).replace(/\/+$/, '');
+  let origin;
+  try { origin = new URL(base).origin; } catch { origin = base; }
+  const bridgeTimeoutMs = Number(process.env.PROOFLOOP_BRIDGE_TIMEOUT_MS) > 0
+    ? Number(process.env.PROOFLOOP_BRIDGE_TIMEOUT_MS)
+    : 60000;
   let count = 0;
   await context.route(`${base}/**`, async (route) => {
     const req = route.request();
     try {
-      const headers = { ...req.headers() };
-      delete headers.host;
-      delete headers['content-length'];
-      delete headers['accept-encoding'];
-      const opts = { method: req.method(), headers, redirect: 'manual' };
-      const post = req.postData();
-      if (post !== null && !['GET', 'HEAD'].includes(req.method())) opts.body = post;
-      const res = await fetch(req.url(), opts);
-      const body = Buffer.from(await res.arrayBuffer());
+      let currentUrl = req.url();
+      let method = req.method();
+      let body = req.postData();
+      let headers = filterRequestHeaders(req.headers());
+      const cookiesForContext = [];
+      let finalRes = null;
+      let finalBody = null;
+      for (let hop = 0; hop <= 5; hop++) {
+        const res = await fetchWithTransportRetry(currentUrl, {
+          method,
+          headers,
+          redirect: 'manual',
+          ...(body !== null && !['GET', 'HEAD'].includes(method) ? { body } : {}),
+        }, { timeoutMs: bridgeTimeoutMs });
+        const resUrl = currentUrl;
+        const setCookies = typeof res.headers.getSetCookie === 'function'
+          ? res.headers.getSetCookie()
+          : (res.headers.get('set-cookie') ? [res.headers.get('set-cookie')] : []);
+        for (const raw of setCookies) cookiesForContext.push({ raw, url: resUrl });
+        const location = res.headers.get('location');
+        const isRedirect = [301, 302, 303, 307, 308].includes(res.status) && location;
+        if (isRedirect) {
+          let nextUrl;
+          try { nextUrl = new URL(location, resUrl).toString(); } catch { nextUrl = null; }
+          // Only follow redirects that stay on the bridged loopback origin;
+          // external redirects are handed back to the browser as-is.
+          if (nextUrl && new URL(nextUrl).origin === origin) {
+            if (req.isNavigationRequest() && req.resourceType() === 'document') {
+              // Playwright does not re-route a redirect issued by route.fulfill, so
+              // bounce top-level navigations through a tiny client-side redirect page.
+              // The browser then requests the final URL through the bridge and keeps
+              // the correct address in the URL bar (history, refresh, guards).
+              await addCookiesToContext(context, cookiesForContext, log);
+              const safeNext = JSON.stringify(nextUrl).replace(/</g, '\\u003c');
+              const html = `<!doctype html><html><head><meta charset="utf-8"><script>location.replace(${safeNext});</script></head><body>Redirecting to ${nextUrl.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')}</body></html>`;
+              count++;
+              await route.fulfill({ status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }, body: html });
+              return;
+            }
+            if (setCookies.length) headers = { ...headers, cookie: updateCookieHeader(headers.cookie, setCookies) };
+            if (res.status === 303 || ((res.status === 301 || res.status === 302) && !['GET', 'HEAD'].includes(method))) {
+              method = 'GET';
+              body = null;
+              delete headers['content-type'];
+              delete headers['content-length'];
+            }
+            currentUrl = nextUrl;
+            continue;
+          }
+        }
+        finalRes = res;
+        finalBody = Buffer.from(await res.arrayBuffer());
+        break;
+      }
+      if (!finalRes) throw new Error('Too many redirects');
+      await addCookiesToContext(context, cookiesForContext, log);
       const respHeaders = {};
-      res.headers.forEach((value, key) => {
-        if (!['content-encoding', 'transfer-encoding', 'connection', 'content-length'].includes(key.toLowerCase())) {
+      finalRes.headers.forEach((value, key) => {
+        const lower = key.toLowerCase();
+        if (!['content-encoding', 'transfer-encoding', 'connection', 'content-length', 'set-cookie', 'keep-alive'].includes(lower)) {
           respHeaders[key] = value;
         }
       });
       count++;
-      await route.fulfill({ status: res.status, headers: respHeaders, body });
+      await route.fulfill({ status: finalRes.status, headers: respHeaders, body: finalBody });
     } catch (err) {
       log(`local bridge error for ${req.method()} ${req.url()}: ${err?.message || err}`);
       await route.abort('failed').catch(() => {});
@@ -822,7 +1193,24 @@ async function armMutations(page) {
     await page.evaluate(() => {
       window.__plMutations = 0;
       try { window.__plObserver?.disconnect(); } catch {}
-      window.__plObserver = new MutationObserver((muts) => { window.__plMutations += muts.length; });
+      const ownSelector = '#__proofloop_overlay, #__proofloop_click, #__proofOverlayStyle';
+      const isOwn = (node) => {
+        if (!node) return false;
+        const el = node.nodeType === 1 ? node : node.parentElement;
+        if (!el) return false;
+        if (el.id === '__proofloop_overlay' || el.id === '__proofloop_click' || el.id === '__proofOverlayStyle') return true;
+        return typeof el.closest === 'function' && Boolean(el.closest(ownSelector));
+      };
+      window.__plObserver = new MutationObserver((muts) => {
+        for (const m of muts) {
+          if (isOwn(m.target)) continue;
+          if (m.type === 'childList') {
+            const nodes = [...m.addedNodes, ...m.removedNodes];
+            if (nodes.length && nodes.every(isOwn)) continue;
+          }
+          window.__plMutations += 1;
+        }
+      });
       window.__plObserver.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
     });
   } catch { /* ignore */ }

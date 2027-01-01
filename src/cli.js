@@ -1,4 +1,4 @@
-import { parseArgs, toNumber } from './util.js';
+import { parseArgs } from './util.js';
 import { runVerify, runRecordOnly, regenerateReceiptForAttempt } from './loop.js';
 
 const VERSION = '0.1.0';
@@ -46,6 +46,16 @@ Environment:
   PROOFLOOP_CHROME_PATH   Optional Chromium executable
   PROOFLOOP_JUDGE_EFFORT  Optional Step 5 judge reasoning effort (default medium)
   PROOFLOOP_CLAIMS_EFFORT Optional Step 5 claims effort (default low)
+  PROOFLOOP_JUDGE_TIMEOUT_MS / PROOFLOOP_CLAIMS_TIMEOUT_MS  API call timeouts (defaults 420000 / 300000)
+  PROOFLOOP_JUDGE_RETRIES / PROOFLOOP_CLAIMS_RETRIES         Transient API retries (default 2)
+  PROOFLOOP_RETRY_BASE_MS   Base backoff for retryable API/network errors (default 1500)
+  PROOFLOOP_FIX_TIMEOUT_MS  Fix command timeout (default 600000)
+  PROOFLOOP_BRIDGE_TIMEOUT_MS  Loopback bridge request timeout (default 60000)
+  PROOFLOOP_FFMPEG_TIMEOUT_MS  ffmpeg stitch/convert timeout (default 300000)
+
+Exit codes: 0 = pass, 2 = fail / max attempts reached, 1 = usage/runtime error (including a
+failed fix command; recording/judge/claims errors write a fail-closed error verdict, receipt and
+exit 1 without accepting any claim).
 
 Examples:
   proofloop verify --scenario demo/scenarios/broken-login.json \\
@@ -60,6 +70,28 @@ Examples:
 
 function printUsage() {
   process.stdout.write(HELP + '\n');
+}
+
+function parseNumericFlag(name, raw, { fallback, min = -Infinity, max = Infinity, integer = false }) {
+  if (raw === undefined) return fallback;
+  if (raw === true || raw === null || String(raw).trim() === '') {
+    throw new Error(`--${name} requires a numeric value`);
+  }
+  const n = Number(raw);
+  if (!Number.isFinite(n) || (integer && !Number.isInteger(n)) || n < min || n > max) {
+    const range = Number.isFinite(min) && Number.isFinite(max)
+      ? ` between ${min} and ${max}`
+      : Number.isFinite(min) ? ` >= ${min}` : '';
+    throw new Error(`--${name} must be ${integer ? 'an integer' : 'a number'}${range}, got "${raw}"`);
+  }
+  return n;
+}
+
+function parseBridgeFlag(raw) {
+  if (raw === undefined) return null;
+  if (raw === true || raw === 'on' || raw === 'true') return true;
+  if (raw === false || raw === 'off' || raw === 'false') return false;
+  throw new Error(`--bridge must be "on" or "off", got "${raw}"`);
 }
 
 export async function main(argv = process.argv.slice(2)) {
@@ -86,6 +118,10 @@ export async function main(argv = process.argv.slice(2)) {
 
   try {
     if (command === 'verify') {
+      const videoMode = opts['video-mode'] || null;
+      if (videoMode && !['frames', 'native'].includes(videoMode)) {
+        throw new Error(`--video-mode must be "frames" or "native", got "${videoMode}"`);
+      }
       const result = await runVerify({
         ...common,
         scenarioPath: opts.scenario,
@@ -96,15 +132,15 @@ export async function main(argv = process.argv.slice(2)) {
         model: opts.model,
         apiBase: opts['api-base'],
         apiKey: opts['api-key'],
-        maxLoops: toNumber(opts['max-loops'], 3),
+        maxLoops: parseNumericFlag('max-loops', opts['max-loops'], { fallback: 3, min: 1, max: 10, integer: true }),
         fixCmd: opts['fix-cmd'] || null,
         mockOutcomes: opts['mock-outcomes'] || null,
         mockFailClaims: opts['mock-fail-claims'] || null,
-        videoMode: opts['video-mode'] || null,
-        fps: opts.fps ? toNumber(opts.fps, null) : null,
+        videoMode,
+        fps: parseNumericFlag('fps', opts.fps, { fallback: null, min: 1, max: 30, integer: true }),
         chrome: opts.chrome || null,
         headless: !opts.headed,
-        bridge: opts.bridge === undefined ? null : (opts.bridge === 'on' || opts.bridge === true),
+        bridge: parseBridgeFlag(opts.bridge),
         keepFrames: Boolean(opts['keep-frames']),
         force: Boolean(opts.force),
       });
@@ -113,15 +149,19 @@ export async function main(argv = process.argv.slice(2)) {
 
     if (command === 'record') {
       if (!opts.scenario) throw new Error('--scenario is required');
+      const recordVideoMode = opts['video-mode'] || null;
+      if (recordVideoMode && !['frames', 'native'].includes(recordVideoMode)) {
+        throw new Error(`--video-mode must be "frames" or "native", got "${recordVideoMode}"`);
+      }
       const result = await runRecordOnly({
         ...common,
         scenarioPath: opts.scenario,
         outDir: opts.out,
-        videoMode: opts['video-mode'] || null,
-        fps: opts.fps ? toNumber(opts.fps, null) : null,
+        videoMode: recordVideoMode,
+        fps: parseNumericFlag('fps', opts.fps, { fallback: null, min: 1, max: 30, integer: true }),
         chrome: opts.chrome || null,
         headless: !opts.headed,
-        bridge: opts.bridge === undefined ? null : (opts.bridge === 'on' || opts.bridge === true),
+        bridge: parseBridgeFlag(opts.bridge),
         keepFrames: Boolean(opts['keep-frames']),
       });
       log(`recorded -> ${result.evidenceFile}`);

@@ -1,0 +1,16 @@
+{
+  "schema": "proofloop.usage.v1",
+  "runId": "pl-myd4b4zv-2pco4",
+  "judgeMode": "mock",
+  "mock": true,
+  "totals": {
+    "calls": 0,
+    "step5Calls": 0,
+    "mockCalls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latencyMs": 0
+  },
+  "calls": []
+}

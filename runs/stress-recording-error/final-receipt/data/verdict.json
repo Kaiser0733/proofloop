@@ -1,0 +1,38 @@
+{
+  "schema": "proofloop.verdict.v1",
+  "runId": "pl-myd4b4zv-2pco4",
+  "attemptNumber": 1,
+  "judgedAt": "2027-01-01T14:58:28.351Z",
+  "judge": {
+    "mode": "error",
+    "model": "none",
+    "mock": false,
+    "error": {
+      "stage": "recording",
+      "message": "App server exited before becoming ready (code=3, signal=null)\nServer log tail:\n"
+    }
+  },
+  "judge_error": true,
+  "error_stage": "recording",
+  "error_message": "App server exited before becoming ready (code=3, signal=null)\nServer log tail:\n",
+  "overall": "error",
+  "agent_claim_contradicted": false,
+  "summary": "Verification could not complete during recording: App server exited before becoming ready (code=3, signal=null)\nServer log tail:\n. This is an error, not a Step 5 verdict; no claim was accepted.",
+  "claims": [
+    {
+      "id": "C1",
+      "claim": "Login works",
+      "category": "flow",
+      "verdict": "unverified",
+      "confidence": 0,
+      "timestamps": [],
+      "observed": "Verification did not complete (recording error).",
+      "reason": "ProofLoop could not obtain a judge verdict because of a recording error.",
+      "fix_instruction": null
+    }
+  ],
+  "evidence_notes": [
+    "Verification error during recording: App server exited before becoming ready (code=3, signal=null)\nServer log tail:\n"
+  ],
+  "normalization_notes": []
+}

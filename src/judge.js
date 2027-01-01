@@ -148,15 +148,26 @@ export function normalizeTimestampValue(value) {
   const push = (v) => {
     if (v === null || v === undefined) return;
     if (typeof v === 'number' && Number.isFinite(v)) {
+      if (v < 0) return;
       const sec = v > 600 ? Math.floor(v / 1000) : Math.floor(v);
       out.push(formatMMSS(sec * 1000));
       return;
     }
     const s = String(v).trim();
     if (!s) return;
-    let m = s.match(/(\d{1,2}):(\d{1,2})(?:\.\d+)?/);
+    // Models sometimes return several timestamps in one string ("00:05, 00:07").
+    if (/[,;]|\band\b/i.test(s)) {
+      const parts = s.split(/\s*(?:[,;]|\band\b)\s*/i).filter(Boolean);
+      if (parts.length > 1) {
+        parts.forEach(push);
+        return;
+      }
+    }
+    let m = s.match(/(\d{1,3}):(\d{1,2})(?:\.\d+)?/);
     if (m) {
-      out.push(`${String(parseInt(m[1], 10)).padStart(2, '0')}:${String(parseInt(m[2], 10)).padStart(2, '0')}`);
+      const mins = parseInt(m[1], 10);
+      const secs = parseInt(m[2], 10);
+      out.push(formatMMSS((mins * 60 + secs) * 1000));
       return;
     }
     m = s.match(/^(\d+(?:\.\d+)?)\s*(?:ms|milliseconds?)$/i);
@@ -192,7 +203,10 @@ export function normalizeVerdict(parsed, claims) {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error('Judge response is not a JSON object');
   }
-  const rawClaims = Array.isArray(parsed.claims) ? parsed.claims.filter((c) => c && typeof c === 'object') : [];
+  const rawClaimList = Array.isArray(parsed.claims)
+    ? parsed.claims
+    : (parsed.claims && typeof parsed.claims === 'object' ? Object.values(parsed.claims) : []);
+  const rawClaims = rawClaimList.filter((c) => c && typeof c === 'object');
   const byId = new Map();
   for (const c of rawClaims) {
     const id = String(c.id ?? '').trim().toUpperCase();
@@ -243,9 +257,20 @@ export function normalizeVerdict(parsed, claims) {
     notes.push(`Model overall="${modelOverallRaw}" was normalized to "${computedOverall}" to match per-claim verdicts.`);
   }
   const anyFail = outClaims.some((c) => c.verdict === 'fail');
-  const contradicted = typeof parsed.agent_claim_contradicted === 'boolean'
-    ? parsed.agent_claim_contradicted
-    : Boolean(parsed.contradicted) || anyFail;
+  const boolValue = (value) => {
+    if (typeof value === 'boolean') return value;
+    if (typeof value === 'string') {
+      const v = value.trim().toLowerCase();
+      if (['true', 'yes', '1'].includes(v)) return true;
+      if (['false', 'no', '0', ''].includes(v)) return false;
+    }
+    return null;
+  };
+  const explicitContradicted = boolValue(parsed.agent_claim_contradicted);
+  const fallbackContradicted = boolValue(parsed.contradicted);
+  const contradicted = explicitContradicted !== null
+    ? explicitContradicted
+    : (fallbackContradicted !== null ? fallbackContradicted : anyFail);
   const summary = String(parsed.summary || '').trim() || (allPass
     ? 'All extracted claims passed verification.'
     : `${outClaims.filter((c) => c.verdict !== 'pass').length} of ${outClaims.length} claims failed verification.`);
@@ -293,6 +318,18 @@ export function mockJudge({ claims, outcome = 'pass', failIds = null }) {
   }, claims);
 }
 
+function envPositiveInt(name, fallback) {
+  const raw = process.env[name];
+  if (raw === undefined || raw === '') return fallback;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : fallback;
+}
+
+function envTimeoutMs(name, fallback) {
+  const n = Number(process.env[name]);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
+}
+
 /**
  * Extract claims using Step 5 or the offline mock.
  */
@@ -308,6 +345,8 @@ export async function extractClaims({
     };
   }
   const started = Date.now();
+  const timeoutMs = envTimeoutMs('PROOFLOOP_CLAIMS_TIMEOUT_MS', 300000);
+  const maxRetries = envPositiveInt('PROOFLOOP_CLAIMS_RETRIES', 2);
   const body = {
     model: stepCfg.model,
     messages: [
@@ -319,7 +358,20 @@ export async function extractClaims({
     max_tokens: 4096,
     reasoning_effort: process.env.PROOFLOOP_CLAIMS_EFFORT || 'low',
   };
-  let result = await chatCompletion(stepCfg, body);
+  const metaFor = (result, repairAttempts, callStarted) => ({
+    mode: 'step-5',
+    model: result.model,
+    mock: false,
+    latencyMs: Date.now() - callStarted,
+    apiLatencyMs: result.latencyMs,
+    usage: result.usage || null,
+    responseId: result.id || null,
+    reasoningEffort: body.reasoning_effort,
+    repairAttempts,
+  });
+  let result = await chatCompletion(stepCfg, body, { timeoutMs, maxRetries });
+  let meta = metaFor(result, 0, started);
+  if (onUsage) onUsage('claims', meta, body, result.content, result.reasoning);
   let parsed;
   let parseError = null;
   try {
@@ -329,30 +381,25 @@ export async function extractClaims({
   }
   if (parseError) {
     // One repair attempt without resending any video (claims extraction is text only).
-    const repair = await chatCompletion(stepCfg, {
+    const repairBody = {
       ...body,
       messages: [
         ...body.messages,
         { role: 'assistant', content: result.content },
         { role: 'user', content: 'Your previous reply was not valid JSON. Return ONLY the strict JSON object {"claims":[...]} with no prose or code fences.' },
       ],
-    });
+    };
+    const repair = await chatCompletion(stepCfg, repairBody, { timeoutMs, maxRetries });
+    meta = metaFor(repair, 1, started);
+    if (onUsage) onUsage('claims-repair', meta, repairBody, repair.content, repair.reasoning);
     parsed = extractJson(repair.content);
     result = repair;
   }
   const claims = normalizeClaims(parsed);
-  const usage = result.usage || null;
-  const meta = {
-    mode: 'step-5',
-    model: result.model,
-    mock: false,
-    latencyMs: Date.now() - started,
-    apiLatencyMs: result.latencyMs,
-    usage,
-    responseId: result.id || null,
-    reasoningEffort: body.reasoning_effort,
-  };
-  if (onUsage) onUsage('claims', meta, body, result.content, result.reasoning);
+  meta.usage = result.usage || null;
+  meta.responseId = result.id || null;
+  meta.model = result.model;
+  meta.latencyMs = Date.now() - started;
   return { claims, meta, raw: { parsed, content: result.content, reasoningChars: (result.reasoning || '').length } };
 }
 
@@ -373,6 +420,8 @@ export async function judgeEvidence({
     };
   }
   const started = Date.now();
+  const timeoutMs = envTimeoutMs('PROOFLOOP_JUDGE_TIMEOUT_MS', 420000);
+  const maxRetries = envPositiveInt('PROOFLOOP_JUDGE_RETRIES', 2);
   const messages = buildJudgeMessages({ request, doneMessage, claims, evidence, keyframes, videoFile });
   const body = {
     model: stepCfg.model,
@@ -382,25 +431,7 @@ export async function judgeEvidence({
     max_tokens: 16384,
     reasoning_effort: process.env.PROOFLOOP_JUDGE_EFFORT || 'medium',
   };
-  let result = await chatCompletion(stepCfg, body, { timeoutMs: 420000 });
-  let parsed;
-  try {
-    parsed = extractJson(result.content);
-  } catch (err) {
-    // One retry; this re-sends the video, so only on unparseable output.
-    const repair = await chatCompletion(stepCfg, {
-      ...body,
-      messages: [
-        ...messages,
-        { role: 'assistant', content: result.content },
-        { role: 'user', content: 'Return ONLY the strict JSON verdict object described in the system prompt. No prose, no markdown fences.' },
-      ],
-    }, { timeoutMs: 420000 });
-    parsed = extractJson(repair.content);
-    result = repair;
-  }
-  const verdict = normalizeVerdict(parsed, claims);
-  const meta = {
+  const metaFor = (result, repairAttempts) => ({
     mode: 'step-5',
     model: result.model,
     mock: false,
@@ -410,8 +441,36 @@ export async function judgeEvidence({
     responseId: result.id || null,
     reasoningEffort: body.reasoning_effort,
     finishReason: result.finishReason,
-  };
+    repairAttempts,
+  });
+  let result = await chatCompletion(stepCfg, body, { timeoutMs, maxRetries });
+  let meta = metaFor(result, 0);
   if (onUsage) onUsage('judge', meta, body, result.content, result.reasoning);
+  let parsed;
+  try {
+    parsed = extractJson(result.content);
+  } catch (err) {
+    // One repair retry; this re-sends the video, so only on unparseable output.
+    const repairBody = {
+      ...body,
+      messages: [
+        ...messages,
+        { role: 'assistant', content: result.content },
+        { role: 'user', content: 'Return ONLY the strict JSON verdict object described in the system prompt. No prose, no markdown fences.' },
+      ],
+    };
+    const repair = await chatCompletion(stepCfg, repairBody, { timeoutMs, maxRetries });
+    meta = metaFor(repair, 1);
+    if (onUsage) onUsage('judge-repair', meta, repairBody, repair.content, repair.reasoning);
+    parsed = extractJson(repair.content);
+    result = repair;
+  }
+  const verdict = normalizeVerdict(parsed, claims);
+  meta.usage = result.usage || null;
+  meta.responseId = result.id || null;
+  meta.model = result.model;
+  meta.finishReason = result.finishReason;
+  meta.latencyMs = Date.now() - started;
   return { verdict, meta, raw: { parsed, content: result.content, reasoningChars: (result.reasoning || '').length } };
 }
 

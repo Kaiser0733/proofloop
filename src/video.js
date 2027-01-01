@@ -3,29 +3,48 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { ensureDir } from './util.js';
 
+function ffmpegTimeoutMs() {
+  const configured = Number(process.env.PROOFLOOP_FFMPEG_TIMEOUT_MS);
+  return Number.isFinite(configured) && configured > 0 ? configured : 300000;
+}
+
 export function findFfmpeg() {
   const candidate = process.env.FFMPEG_PATH || 'ffmpeg';
-  const probe = spawnSync(candidate, ['-version'], { encoding: 'utf8' });
+  const probe = spawnSync(candidate, ['-version'], { encoding: 'utf8', timeout: 10000, maxBuffer: 1024 * 1024 });
   if (probe.error || probe.status !== 0) {
+    const detail = probe.error ? probe.error.message : `exit ${probe.status}`;
     throw new Error(
-      `ffmpeg is required for video assembly but "${candidate}" could not be executed. ` +
+      `ffmpeg is required for video assembly but "${candidate}" could not be executed (${detail}). ` +
       'Install ffmpeg (or set FFMPEG_PATH).',
     );
   }
   return candidate;
 }
 
-function run(cmd, args, { cwd } = {}) {
+function run(cmd, args, { cwd, timeoutMs = ffmpegTimeoutMs() } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(cmd, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
     let stdout = '';
     let stderr = '';
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      try { child.kill('SIGKILL'); } catch { /* already exited */ }
+      reject(new Error(`${cmd} timed out after ${timeoutMs}ms: ${stderr.slice(-1500)}`));
+    }, timeoutMs);
+    const finish = (fn, value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      fn(value);
+    };
     child.stdout.on('data', (d) => { stdout += d; });
     child.stderr.on('data', (d) => { stderr += d; });
-    child.on('error', reject);
-    child.on('close', (code) => {
-      if (code === 0) resolve({ stdout, stderr });
-      else reject(new Error(`${cmd} exited with code ${code}: ${stderr.slice(-1500)}`));
+    child.on('error', (err) => finish(reject, err));
+    child.on('close', (code, signal) => {
+      if (code === 0) finish(resolve, { stdout, stderr });
+      else finish(reject, new Error(`${cmd} exited with code ${code}${signal ? ` (signal ${signal})` : ''}: ${stderr.slice(-1500)}`));
     });
   });
 }
@@ -33,8 +52,8 @@ function run(cmd, args, { cwd } = {}) {
 export function ffprobeDurationMs(ffprobe, file) {
   const probe = spawnSync(ffprobe, [
     '-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', file,
-  ], { encoding: 'utf8' });
-  if (probe.status !== 0) return null;
+  ], { encoding: 'utf8', timeout: 20000, maxBuffer: 1024 * 1024 });
+  if (probe.error || probe.status !== 0) return null;
   const sec = parseFloat(String(probe.stdout).trim());
   return Number.isFinite(sec) ? Math.round(sec * 1000) : null;
 }
@@ -53,7 +72,8 @@ export async function stitchFramesToMp4({
   if (!frames || frames.length === 0) throw new Error('No frames were captured; cannot assemble video');
   const ffmpeg = findFfmpeg();
   ensureDir(path.dirname(outFile));
-  const sorted = [...frames].sort((a, b) => a.tMs - b.tMs);
+  const sorted = [...frames].filter((f) => f && f.file && fs.existsSync(f.file)).sort((a, b) => a.tMs - b.tMs);
+  if (sorted.length === 0) throw new Error('No readable captured frames remain; cannot assemble video');
   const lastT = sorted[sorted.length - 1].tMs;
   const endMs = Math.max(durationMs || 0, lastT + 100);
   const interval = 1000 / fps;
@@ -98,6 +118,9 @@ export async function stitchFramesToMp4({
 /** Convert a Playwright WebM recording to MP4 (H.264) for Step 5 compatibility. */
 export async function convertWebmToMp4({ inFile, outFile, width = 1280, height = 720, fps = 25, log = () => {} }) {
   const ffmpeg = findFfmpeg();
+  if (!inFile || !fs.existsSync(inFile) || fs.statSync(inFile).size === 0) {
+    throw new Error(`Playwright native video recording is missing or empty: ${inFile || '(none)'}`);
+  }
   ensureDir(path.dirname(outFile));
   const filter = `fps=${fps},scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:color=black,format=yuv420p`;
   log(`converting native Playwright video ${path.basename(inFile)} -> ${path.basename(outFile)}`);

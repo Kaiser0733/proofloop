@@ -1,0 +1,88 @@
+{
+  "schema": "proofloop.run.v1",
+  "runId": "pl-myd4b4zv-2pco4",
+  "createdAt": "2027-01-01T14:58:27.980Z",
+  "finishedAt": "2027-01-01T14:58:28.361Z",
+  "scenario": "recording-error-demo",
+  "scenarioPath": "/home/hatch/workspace/fastpotify-android/.tmp/proofloop-stress/err/scenario.json",
+  "judge": {
+    "mode": "mock",
+    "model": "mock",
+    "mock": true
+  },
+  "maxLoops": 3,
+  "loopPolicy": "maxLoops is the maximum total verification attempts (initial verification + up to maxLoops-1 fix loops).",
+  "requestFile": "/home/hatch/workspace/fastpotify-android/.tmp/proofloop-stress/err/request.md",
+  "doneFile": "/home/hatch/workspace/fastpotify-android/.tmp/proofloop-stress/err/done.md",
+  "videoMode": "frames",
+  "attempts": [
+    {
+      "attempt": 1,
+      "dir": "attempt-1",
+      "recordedAt": "2027-01-01T14:58:27.988Z",
+      "recordingMs": 0,
+      "video": {
+        "mode": "frames",
+        "width": 320,
+        "height": 180,
+        "fps": 5,
+        "file": "video.mp4",
+        "durationMs": null,
+        "size": null
+      },
+      "steps": 0,
+      "keyframes": 0,
+      "consoleErrors": 0,
+      "deadClicks": 0,
+      "judge": {
+        "mode": "error",
+        "model": "none",
+        "mock": false,
+        "error": {
+          "stage": "recording",
+          "message": "App server exited before becoming ready (code=3, signal=null)\nServer log tail:\n"
+        }
+      },
+      "overall": "error",
+      "agent_claim_contradicted": false,
+      "summary": "Verification could not complete during recording: App server exited before becoming ready (code=3, signal=null)\nServer log tail:\n. This is an error, not a Step 5 verdict; no claim was accepted.",
+      "passCount": 0,
+      "failCount": 0,
+      "unverifiedCount": 1,
+      "claimVerdicts": [
+        {
+          "id": "C1",
+          "verdict": "unverified",
+          "timestamps": [],
+          "confidence": 0
+        }
+      ],
+      "receipt": "attempt-1/receipt/index.html",
+      "fixInstruction": null,
+      "fixCommand": null,
+      "error": {
+        "stage": "recording",
+        "message": "App server exited before becoming ready (code=3, signal=null)\nServer log tail:\n"
+      }
+    }
+  ],
+  "overall": "error",
+  "finalAttempt": 1,
+  "finalReceipt": "final-receipt/index.html",
+  "fixLoopsUsed": 0,
+  "usage": {
+    "calls": 0,
+    "step5Calls": 0,
+    "mockCalls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "latencyMs": 0
+  },
+  "error": {
+    "stage": "recording",
+    "attempt": 1,
+    "message": "App server exited before becoming ready (code=3, signal=null)\nServer log tail:\n",
+    "at": "2027-01-01T14:58:28.360Z"
+  }
+}

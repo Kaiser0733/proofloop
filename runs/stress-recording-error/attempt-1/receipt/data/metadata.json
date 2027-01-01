@@ -1,0 +1,29 @@
+{
+  "runId": "pl-myd4b4zv-2pco4",
+  "attemptNumber": 1,
+  "generatedAt": "2027-01-01T14:58:28.358Z",
+  "scenario": "recording-error-demo",
+  "judge": {
+    "mode": "error",
+    "model": "none",
+    "mock": false,
+    "error": {
+      "stage": "recording",
+      "message": "App server exited before becoming ready (code=3, signal=null)\nServer log tail:\n"
+    }
+  },
+  "mock": false,
+  "judge_error": true,
+  "video": {
+    "mode": "frames",
+    "width": 320,
+    "height": 180,
+    "fps": 5,
+    "file": "video.mp4",
+    "durationMs": null,
+    "size": null
+  },
+  "browser": {},
+  "missingKeyframes": 0,
+  "videoPresent": false
+}

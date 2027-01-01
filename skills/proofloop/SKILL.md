@@ -62,7 +62,7 @@ Always walk like an adversarial user, not a happy path:
 6. 390px phone viewport (no horizontal overflow, form still usable).
 7. Optional buttons marked `"optional": true` so a broken app does not abort the remaining evidence.
 
-The recorder captures video frames, timestamped keyframes, DOM snapshots, console/page errors, network requests with redacted bodies, and dead-click detection (clicks that change nothing). For loopback apps it automatically uses a Node loopback bridge when the sandboxed Chromium cannot reach the host network (`--bridge off` disables it).
+The recorder captures video frames, timestamped keyframes, DOM snapshots, console/page errors, network requests with redacted bodies/query secrets, and dead-click detection (clicks that change nothing). For loopback apps it automatically uses a Node loopback bridge when the sandboxed Chromium cannot reach the host network (`--bridge off` disables it). Navigation actions retry transient errors/HTTP 5xx once by default (`scenario.retry` or per-action `retries`); hung requests are finalized as timed-out network evidence; `screenshot` actions capture keyframes automatically. If your app is slow to render a target, `click` waits up to `timeoutMs` (use `optional: true` + `optionalWaitMs` for optional elements).
 
 **Video note:** ProofLoop's default `frames` mode captures JPEG frames and stitches a CFR H.264 MP4 with ffmpeg so video time matches evidence timestamps 1:1; this is the verified fallback for VMs where Chromium's native recording or screenshots hang (GPU wedge). `--video-mode native` uses Playwright `recordVideo` and converts WebM to MP4 where the browser supports it.
 
@@ -83,7 +83,9 @@ STEP_API_KEY="$STEP_API_KEY" node bin/proofloop.js verify \
 - `--judge step-5` is the only valid mode for real verdicts. `--judge mock` is an offline plumbing test and its artifacts are clearly labeled MOCK — never present mock output as proof.
 - `--max-loops 3` means **at most 3 verification attempts total** (the initial verification plus up to 2 fix-and-reverify loops). The loop stops early on PASS.
 - If you are driving the coding agent yourself instead of passing `--fix-cmd`, run with `--max-loops 1`, read the fix instruction, patch the app, and re-run; still cap at 3 verification attempts total.
-- An attempt fails (`exit code 2`) on any `fail` or `unverified` claim. A pass exits `0`. Never edit `evidence.json`, `verdict.json`, `fix-instruction.*`, or the video.
+- An attempt fails (`exit code 2`) on any `fail` or `unverified` claim. A pass exits `0`.
+- A usage/runtime failure exits `1`. Claims/recording/judge failures (API error or timeout, app crash, missing recording) are **fail-closed**: ProofLoop writes a `verdict.json` with `"overall": "error"` and `"judge_error": true` (every claim `unverified`), a receipt banner **VERIFICATION ERROR — NO JUDGE VERDICT**, and `final-receipt/index.html`. Never present that as a Step 5 pass or fake a fail verdict; read the error stage/message (and `run.json`), fix the runtime/API/app-recording issue, and re-run. The fix loop is never invoked for a judge error.
+- Never edit `evidence.json`, `verdict.json`, `fix-instruction.*`, or the video.
 
 ### 4. Judge contract
 
@@ -110,7 +112,7 @@ Step 5 receives only: the original request, the claim checklist, the recorded vi
 }
 ```
 
-`overall` is `pass` only when every claim is `pass`. Normalization is lenient on formatting but strict on the contract: omitted claims become `unverified`, and the overall verdict is recomputed from per-claim verdicts.
+`overall` is `pass` only when every claim is `pass`. Normalization is lenient on formatting but strict on the contract: omitted claims become `unverified`, and the overall verdict is recomputed from per-claim verdicts. Transient API errors/timeouts retry with backoff; one repair call fixes unparseable JSON. If the judge still fails, the attempt is marked `error` (never `pass`) and the receipt explains the failure.
 
 ### 5. Fix loop (max 3 verification attempts total)
 

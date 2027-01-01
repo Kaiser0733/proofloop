@@ -2,25 +2,38 @@
 > proofloop@0.1.0 test
 > node --test test/*.test.js
 
-✔ extractJson handles raw JSON, fences, and prose (5.097556ms)
-✔ normalizeClaims renumbers ids and dedupes (3.709804ms)
-✔ mock extractor prefers bullet claims over intro prose (0.905328ms)
-✔ normalizeVerdict enforces per-claim contract and normalizes overall (2.268814ms)
-✔ normalizeVerdict marks omitted claims unverified and overall fail (0.434982ms)
-✔ mockJudge honors failIds and returns a consistent verdict (1.216535ms)
-✔ normalizeTimestampValue formats seconds, ms and MM:SS (0.438238ms)
-✔ buildFixInstruction includes failed claims and loop policy (1.33343ms)
-✔ parseArgs and helpers (3.668673ms)
-✔ resolveStepConfig defaults and never embeds a key (1.25356ms)
-✔ stitchFramesToMp4 produces CFR video matching requested duration (1787.353154ms)
-✔ generateReceipt creates static page with video, claims, timestamps and mock banner (84.856923ms)
-✔ buildJudgeMessages places video before text and includes keyframes (3.230797ms)
-✔ extractClaims and judgeEvidence send documented StepFun request shape and parse verdicts (389.238378ms)
-ℹ tests 14
+✔ claims API failure writes run.json, usage.json and an error receipt (307.627076ms)
+✔ recording failure (app exits) writes a fail-closed error receipt with evidence (672.853258ms)
+✔ judge timeout writes an error verdict/receipt and exits 1 without retrying into a fix loop (10961.328012ms)
+✔ fix command timeout stops the loop, records the error and keeps the receipt (7753.404714ms)
+✔ extractJson handles raw JSON, fences, and prose (57.271435ms)
+✔ normalizeClaims renumbers ids and dedupes (0.732059ms)
+✔ mock extractor prefers bullet claims over intro prose (0.766811ms)
+✔ normalizeVerdict enforces per-claim contract and normalizes overall (1.927623ms)
+✔ normalizeVerdict marks omitted claims unverified and overall fail (0.361894ms)
+✔ mockJudge honors failIds and returns a consistent verdict (0.80571ms)
+✔ normalizeTimestampValue formats seconds, ms and MM:SS (0.454032ms)
+✔ buildFixInstruction includes failed claims and loop policy (1.209305ms)
+✔ parseArgs and helpers (1.051658ms)
+✔ resolveStepConfig defaults and never embeds a key (1.118709ms)
+✔ stitchFramesToMp4 produces CFR video matching requested duration (1324.402764ms)
+✔ generateReceipt creates static page with video, claims, timestamps and mock banner (9.899397ms)
+✔ recorder stress: delayed UI, dead clicks, flaky 503 retry, bridge cookies/redirects, secret redaction and hung-request timeout (19130.321815ms)
+✔ buildJudgeMessages places video before text and includes keyframes (4.406563ms)
+✔ extractClaims and judgeEvidence send documented StepFun request shape and parse verdicts (200.757202ms)
+✔ normalizeVerdict tolerates loose shapes without hiding failures (43.739085ms)
+✔ buildErrorVerdict never marks claims pass and labels the stage (1.45938ms)
+✔ generateReceipt escapes injected HTML and omits missing video/keyframe references (7.174187ms)
+✔ assertSafeOutDir blocks destructive --out targets (2.550738ms)
+✔ chatCompletion retries 429 with Retry-After, reads reasoning_content/content parts and redacts keys (290.638749ms)
+✔ claims extraction repair records both API calls in usage and sends repair prompt (28.181555ms)
+✔ judge repair records both calls and returns the normalized verdict (79.160506ms)
+✔ CLI rejects malformed flags before touching the browser (12088.647357ms)
+ℹ tests 27
 ℹ suites 0
-ℹ pass 14
+ℹ pass 27
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 4987.124429
+ℹ duration_ms 22924.993894

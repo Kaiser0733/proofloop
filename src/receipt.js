@@ -51,15 +51,28 @@ export function generateReceipt({
   const dataDir = ensureDir(path.join(receiptDir, 'data'));
 
   const videoSrc = path.join(attemptDir, 'video.mp4');
-  if (fs.existsSync(videoSrc)) fs.copyFileSync(videoSrc, path.join(assetsDir, 'video.mp4'));
+  const videoCopied = fs.existsSync(videoSrc);
+  if (videoCopied) fs.copyFileSync(videoSrc, path.join(assetsDir, 'video.mp4'));
 
-  const screenshots = evidence.keyframes || [];
-  for (const kf of screenshots) {
-    const source = path.join(attemptDir, kf.file);
-    if (fs.existsSync(source)) {
+  const allKeyframes = Array.isArray(evidence.keyframes) ? evidence.keyframes : [];
+  const screenshots = [];
+  let missingKeyframes = 0;
+  for (const kf of allKeyframes) {
+    const source = kf && kf.file ? path.join(attemptDir, kf.file) : null;
+    if (source && fs.existsSync(source)) {
       fs.copyFileSync(source, path.join(shotsDir, path.basename(kf.file)));
+      screenshots.push(kf);
+    } else {
+      missingKeyframes++;
     }
   }
+  const verdictClaims = Array.isArray(verdict.claims) ? verdict.claims : [];
+  const steps = Array.isArray(evidence.steps) ? evidence.steps : [];
+  const consoleLines = Array.isArray(evidence.console) ? evidence.console : [];
+  const pageErrors = Array.isArray(evidence.pageErrors) ? evidence.pageErrors : [];
+  const networkEvents = Array.isArray(evidence.network) ? evidence.network : [];
+  const deadClicks = Array.isArray(evidence.deadClicks) ? evidence.deadClicks : [];
+  const checks = Array.isArray(evidence.checks) ? evidence.checks : [];
 
   // Copy data files for transparency.
   const copyIfExists = (name) => {
@@ -77,39 +90,22 @@ export function generateReceipt({
     scenario: evidence.scenario,
     judge: judgeMeta,
     mock: Boolean(verdict.mock || judgeMeta?.mock),
+    judge_error: Boolean(verdict.judge_error || verdict.overall === 'error'),
     video: evidence.video,
     browser: evidence.browser,
+    missingKeyframes,
+    videoPresent: videoCopied,
   });
 
   const isMock = Boolean(verdict.mock || judgeMeta?.mock);
+  const isError = Boolean(verdict.judge_error || verdict.overall === 'error');
+  const overall = isError ? 'error' : (verdict.overall === 'pass' ? 'pass' : 'fail');
   const poster = screenshots[0] ? `assets/screenshots/${path.basename(screenshots[0].file)}` : '';
-  const passCount = verdict.claims.filter((c) => c.verdict === 'pass').length;
-  const failCount = verdict.claims.filter((c) => c.verdict === 'fail').length;
-  const unverifiedCount = verdict.claims.filter((c) => c.verdict === 'unverified').length;
-  const overallClass = verdict.overall === 'pass' ? 'pass' : 'fail';
+  const passCount = verdictClaims.filter((c) => c.verdict === 'pass').length;
+  const failCount = verdictClaims.filter((c) => c.verdict === 'fail').length;
+  const unverifiedCount = verdictClaims.filter((c) => c.verdict === 'unverified').length;
+  const overallClass = overall;
   const recordedAt = evidence.startedAt ? new Date(evidence.startedAt).toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC') : '';
-
-  const claimCards = verdict.claims.map((c) => {
-    const cls = verdictClass(c.verdict);
-    const ts = (c.timestamps || []).map(tsButton).join(' ');
-    return `
-      <article class="claim-card ${cls}" id="claim-${escapeHtml(c.id)}">
-        <div class="claim-head">
-          <div class="claim-id">${escapeHtml(c.id)}</div>
-          <div class="claim-title">${escapeHtml(c.claim)}</div>
-          <div class="badge ${cls}">${verdictEmoji(c.verdict)} ${escapeHtml(c.verdict.toUpperCase())}</div>
-        </div>
-        <div class="claim-meta">
-          <span class="confidence">confidence ${Math.round((c.confidence ?? 0) * 100)}%</span>
-          <span class="ts-row">${ts || '<span class="muted">no timestamp</span>'}</span>
-        </div>
-        <div class="claim-grid">
-          <div><span class="label">Observed in video / evidence</span><p>${escapeHtml(c.observed)}</p></div>
-          <div><span class="label">Judge reasoning</span><p>${escapeHtml(c.reason)}</p></div>
-        </div>
-        ${c.fix_instruction ? `<div class="fix-box"><span class="label">Fix instruction</span><p>${escapeHtml(c.fix_instruction)}</p></div>` : ''}
-      </article>`;
-  }).join('\n');
 
   const keyframeCards = screenshots.map((kf) => {
     const sec = Math.floor((kf.tMs || 0) / 1000);
@@ -126,7 +122,7 @@ export function generateReceipt({
       </figure>`;
   }).join('\n');
 
-  const stepRows = (evidence.steps || []).map((s) => {
+  const stepRows = steps.map((s) => {
     const flags = [];
     if (s.result?.deadClick) flags.push('<span class="flag danger">DEAD CLICK</span>');
     if (s.result?.skipped) flags.push('<span class="flag warn">SKIPPED</span>');
@@ -143,20 +139,20 @@ export function generateReceipt({
       </tr>`;
   }).join('\n');
 
-  const consoleRows = (evidence.console || []).map((c) => `
+  const consoleRows = consoleLines.map((c) => `
       <tr class="${c.type === 'error' ? 'row-error' : ''}">
         <td class="mono">${tsButton(formatMMSS(c.tMs))}</td>
         <td class="mono">${escapeHtml(c.type)}</td>
         <td class="mono small wrap">${escapeHtml(c.text)}</td>
       </tr>`).join('\n');
 
-  const pageErrorRows = (evidence.pageErrors || []).map((e) => `
+  const pageErrorRows = pageErrors.map((e) => `
       <tr class="row-error">
         <td class="mono">${tsButton(formatMMSS(e.tMs))}</td>
         <td class="mono small wrap">${escapeHtml(e.message)}</td>
       </tr>`).join('\n');
 
-  const networkRows = (evidence.network || []).map((n) => {
+  const networkRows = networkEvents.map((n) => {
     const statusCls = n.ok === false || (n.status && n.status >= 400) ? 'row-error' : '';
     const body = n.responseBody ? escapeHtml(n.responseBody) : (n.failure ? escapeHtml(n.failure) : '—');
     return `
@@ -169,10 +165,10 @@ export function generateReceipt({
       </tr>`;
   }).join('\n');
 
-  const checkItems = (evidence.checks || []).map((c) => `
+  const checkItems = checks.map((c) => `
       <li><span class="badge ${c.passed ? 'pass' : 'fail'}">${c.passed ? '✓ PASS' : '✕ FAIL'}</span> <strong>${escapeHtml(c.name)}</strong> — ${escapeHtml(c.detail || '')} ${tsButton(formatMMSS(c.tMs))}</li>`).join('\n');
 
-  const deadClickItems = (evidence.deadClicks || []).map((d) => `
+  const deadClickItems = deadClicks.map((d) => `
       <li><span class="flag danger">DEAD CLICK</span> <strong>${escapeHtml(d.label)}</strong> (${escapeHtml(d.selector)}) — ${escapeHtml(d.reason)} ${tsButton(formatMMSS(d.tMs))}</li>`).join('\n');
 
   const fixHtml = fixInstruction ? `
@@ -186,6 +182,20 @@ export function generateReceipt({
       <strong>MOCK JUDGE — NOT STEP 5.</strong> This receipt was produced with the offline mock judge for plumbing tests only. Its verdicts are deterministic placeholders, not model findings.
     </div>` : '';
 
+  const errorBanner = isError ? `
+    <div class="error-banner" role="alert">
+      <strong>VERIFICATION ERROR — NO JUDGE VERDICT.</strong> ${escapeHtml(verdict.error_message || judgeMeta?.error?.message || verdict.summary || 'Verification could not complete.')} No claim was accepted; inspect the evidence and re-run after resolving the error.
+    </div>` : '';
+
+  const missingNote = (missingKeyframes > 0 || !videoCopied) ? `
+    <section class="panel missing-panel">
+      <h2>Missing recording artifacts</h2>
+      <ul class="plain-list">
+        ${!videoCopied ? '<li>video.mp4 was not produced (recording failed or did not finish).</li>' : ''}
+        ${missingKeyframes > 0 ? `<li>${missingKeyframes} keyframe screenshot(s) were missing on disk and omitted.</li>` : ''}
+      </ul>
+    </section>` : '';
+
   const evidenceNotes = (verdict.evidence_notes || []).length
     ? `<section class="panel"><h2>Judge evidence notes</h2><ul class="plain-list">${verdict.evidence_notes.map((n) => `<li>${escapeHtml(n)}</li>`).join('')}</ul></section>`
     : '';
@@ -195,7 +205,7 @@ export function generateReceipt({
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>ProofLoop receipt — ${verdict.overall.toUpperCase()} — ${escapeHtml(evidence.scenario)}</title>
+<title>ProofLoop receipt — ${overall.toUpperCase()} — ${escapeHtml(evidence.scenario || 'run')}</title>
 <style>
   :root {
     --bg: #f4f6fb; --card: #ffffff; --ink: #0f172a; --muted: #64748b; --line: #e2e8f0;
@@ -214,14 +224,19 @@ export function generateReceipt({
   .tagline { color: var(--muted); font-size: 13px; margin-top: -2px; }
   .top-meta { font-size: 12.5px; color: var(--muted); text-align: right; }
   .mock-banner { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; padding: 13px 16px; border-radius: 12px; margin-bottom: 18px; font-size: 14px; }
+  .error-banner { background: #fef2f2; border: 1px solid #dc2626; color: #7f1d1d; padding: 13px 16px; border-radius: 12px; margin-bottom: 18px; font-size: 14px; }
   .hero { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: clamp(20px, 3vw, 32px); box-shadow: 0 18px 48px -28px rgba(15,23,42,.35); margin-bottom: 22px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; }
   .hero.fail { border-top: 6px solid #dc2626; }
   .hero.pass { border-top: 6px solid #059669; }
+  .hero.error { border-top: 6px solid #d97706; }
+  .missing-video { aspect-ratio: 16 / 9; display: grid; place-items: center; color: #cbd5e1; background: #0b1020; font-size: 14px; padding: 24px; text-align: center; }
+  .missing-panel { border-color: #f59e0b; background: #fffbeb; }
   .hero h1 { margin: 0 0 8px; font-size: clamp(24px, 3.6vw, 34px); letter-spacing: -0.03em; line-height: 1.1; }
   .hero p { margin: 0; color: #475569; max-width: 68ch; font-size: 15.5px; }
   .verdict-stamp { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 14px; font-weight: 800; font-size: 22px; letter-spacing: 0.02em; white-space: nowrap; }
   .verdict-stamp.pass { background: var(--pass-bg); color: var(--pass); border: 1.5px solid var(--pass-line); }
   .verdict-stamp.fail { background: var(--fail-bg); color: var(--fail); border: 1.5px solid var(--fail-line); }
+  .verdict-stamp.error { background: var(--warn-bg); color: var(--warn); border: 1.5px solid var(--warn-line); }
   .hero-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
   .stat { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 12.5px; color: #475569; }
   .stat strong { color: var(--ink); font-weight: 700; }
@@ -305,13 +320,14 @@ export function generateReceipt({
   </header>
 
   ${mockBanner}
+  ${errorBanner}
 
   <section class="hero ${overallClass}">
     <div>
-      <h1>${verdict.overall === 'pass' ? 'Every claim verified on video.' : 'The agent claimed done. The video says otherwise.'}</h1>
-      <p>${escapeHtml(verdict.summary)}</p>
+      <h1>${overall === 'pass' ? 'Every claim verified on video.' : overall === 'error' ? 'Verification could not complete.' : 'The agent claimed done. The video says otherwise.'}</h1>
+      <p>${escapeHtml(verdict.summary || '')}</p>
       <div class="hero-stats">
-        <span class="stat"><strong>${passCount}/${verdict.claims.length}</strong> claims passed</span>
+        <span class="stat"><strong>${passCount}/${verdictClaims.length}</strong> claims passed</span>
         <span class="stat"><strong>${failCount}</strong> failed</span>
         <span class="stat"><strong>${unverifiedCount}</strong> unverified</span>
         <span class="stat">Judge <strong>${escapeHtml(judgeMeta?.model || 'unknown')}</strong>${isMock ? ' (MOCK)' : ''}</span>
@@ -320,26 +336,26 @@ export function generateReceipt({
         ${verdict.agent_claim_contradicted ? '<span class="stat lied">Agent claim contradicted by evidence</span>' : ''}
       </div>
     </div>
-    <div class="verdict-stamp ${overallClass}">${verdict.overall === 'pass' ? '✓ PASS' : '✕ FAIL'}</div>
+    <div class="verdict-stamp ${overallClass}">${overall === 'pass' ? '✓ PASS' : overall === 'error' ? '! ERROR' : '✕ FAIL'}</div>
   </section>
 
   <section class="panel">
     <h2>Recorded walkthrough video <span class="count">click any timestamp to jump</span></h2>
     <div class="video-shell">
-      <video id="proof-video" controls preload="metadata" ${poster ? `poster="${escapeHtml(poster)}"` : ''}>
+      ${videoCopied ? `<video id="proof-video" controls preload="metadata" ${poster ? `poster="${escapeHtml(poster)}"` : ''}>
         <source src="assets/video.mp4" type="video/mp4" />
         Your browser does not support HTML5 video. <a href="assets/video.mp4">Download video.mp4</a>.
-      </video>
+      </video>` : '<div class="missing-video">No video was recorded for this attempt. See the error banner and raw evidence below.</div>'}
     </div>
     <div class="video-caption">
       <span>Browser: Chromium ${escapeHtml(evidence.browser?.version || '')}${evidence.browser?.localBridge ? ' (sandboxed, loopback bridge)' : ''} · ${escapeHtml(evidence.video?.width || 1280)}×${escapeHtml(evidence.video?.height || 720)} · ${escapeHtml(evidence.video?.fps || 10)} fps · ${escapeHtml(formatBytes(evidence.video?.size))}</span>
-      <span>Recorded ${escapeHtml(recordedAt)} · ${evidence.steps?.length || 0} steps · ${evidence.console?.length || 0} console lines · ${evidence.network?.length || 0} network events</span>
+      <span>Recorded ${escapeHtml(recordedAt)} · ${steps.length} steps · ${consoleLines.length} console lines · ${networkEvents.length} network events</span>
     </div>
   </section>
 
   <section class="panel">
     <h2>Claim checklist <span class="count">${passCount} pass · ${failCount} fail · ${unverifiedCount} unverified</span></h2>
-    ${verdict.claims.length ? verdict.claims.map((c) => {
+    ${verdictClaims.length ? verdictClaims.map((c) => {
       const cls = verdictClass(c.verdict);
       const ts = (c.timestamps || []).map(tsButton).join(' ');
       return `
@@ -371,13 +387,15 @@ export function generateReceipt({
 
   ${fixHtml}
 
+  ${missingNote}
+
   <section class="panel">
     <h2>Deterministic checks &amp; dead clicks</h2>
     ${checkItems || deadClickItems ? `<ul class="plain-list">${checkItems}${deadClickItems}</ul>` : '<p class="empty-note">No deterministic check assertions or dead clicks were recorded in this run.</p>'}
   </section>
 
   <section class="panel">
-    <h2>Evidence timeline <span class="count">${evidence.steps?.length || 0} steps</span></h2>
+    <h2>Evidence timeline <span class="count">${steps.length} steps</span></h2>
     <div class="table-scroll">
       <table>
         <thead><tr><th>Time</th><th>Step</th><th>URL</th><th>Flags</th></tr></thead>
@@ -387,7 +405,7 @@ export function generateReceipt({
   </section>
 
   <section class="panel">
-    <h2>Console &amp; page errors <span class="count">${(evidence.console?.length || 0) + (evidence.pageErrors?.length || 0)} entries</span></h2>
+    <h2>Console &amp; page errors <span class="count">${consoleLines.length + pageErrors.length} entries</span></h2>
     ${consoleRows || pageErrorRows ? `
     <div class="table-scroll">
       <table>
@@ -398,7 +416,7 @@ export function generateReceipt({
   </section>
 
   <section class="panel">
-    <h2>Network evidence <span class="count">${evidence.network?.length || 0} requests</span></h2>
+    <h2>Network evidence <span class="count">${networkEvents.length} requests</span></h2>
     ${networkRows ? `
     <div class="table-scroll">
       <table>
@@ -411,18 +429,18 @@ export function generateReceipt({
   <section class="panel">
     <h2>Raw artifacts</h2>
     <ul class="plain-list">
-      <li><a href="assets/video.mp4">video.mp4</a> — full recorded walkthrough (${escapeHtml(formatMMSS(evidence.video?.durationMs || 0))})</li>
+      ${videoCopied ? `<li><a href="assets/video.mp4">video.mp4</a> — full recorded walkthrough (${escapeHtml(formatMMSS(evidence.video?.durationMs || 0))})</li>` : '<li class="muted">video.mp4 — not produced</li>'}
       ${screenshots.map((kf) => `<li><a href="assets/screenshots/${escapeHtml(path.basename(kf.file))}">${escapeHtml(path.basename(kf.file))}</a> — ${escapeHtml(formatMMSS(kf.tMs))} · ${escapeHtml(kf.label)}</li>`).join('')}
-      <li><a href="data/evidence.json">evidence.json</a></li>
-      <li><a href="data/verdict.json">verdict.json</a></li>
-      <li><a href="data/claims.json">claims.json</a></li>
+      ${fs.existsSync(path.join(dataDir, 'evidence.json')) ? '<li><a href="data/evidence.json">evidence.json</a></li>' : ''}
+      ${fs.existsSync(path.join(dataDir, 'verdict.json')) ? '<li><a href="data/verdict.json">verdict.json</a></li>' : ''}
+      ${fs.existsSync(path.join(dataDir, 'claims.json')) ? '<li><a href="data/claims.json">claims.json</a></li>' : ''}
       ${fs.existsSync(path.join(dataDir, 'fix-instruction.md')) ? '<li><a href="data/fix-instruction.md">fix-instruction.md</a></li>' : ''}
       ${fs.existsSync(path.join(dataDir, 'server.log')) ? '<li><a href="data/server.log">server.log</a></li>' : ''}
     </ul>
   </section>
 
   <footer>
-    ProofLoop · Step Code plugin · ${isMock ? 'MOCK JUDGE (offline plumbing test)' : `judged by ${escapeHtml(judgeMeta?.model || 'Step 5')}`} · every claim backed by the video and evidence above.
+    ProofLoop · Step Code plugin · ${isMock ? 'MOCK JUDGE (offline plumbing test)' : isError ? 'verification error — no judge verdict' : `judged by ${escapeHtml(judgeMeta?.model || 'Step 5')}`} · every claim backed by the video and evidence above.
   </footer>
 </div>
 <script>

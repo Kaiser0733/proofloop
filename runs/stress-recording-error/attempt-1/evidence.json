@@ -1,0 +1,50 @@
+{
+  "schema": "proofloop.evidence.v1",
+  "runId": "pl-myd4b4zv-2pco4",
+  "scenario": "recording-error-demo",
+  "scenarioDescription": null,
+  "appUrl": "http://127.0.0.1:4399/",
+  "startedAt": "2027-01-01T14:58:27.988Z",
+  "durationMs": 0,
+  "video": {
+    "mode": "frames",
+    "width": 320,
+    "height": 180,
+    "fps": 5,
+    "file": "video.mp4",
+    "durationMs": null,
+    "size": null
+  },
+  "browser": {},
+  "steps": [],
+  "keyframes": [],
+  "console": [],
+  "pageErrors": [],
+  "network": [],
+  "deadClicks": [],
+  "checks": [],
+  "errors": [
+    {
+      "stepId": "recorder",
+      "tMs": 0,
+      "message": "App server exited before becoming ready (code=3, signal=null)\nServer log tail:\n"
+    },
+    {
+      "stepId": "recorder",
+      "tMs": 0,
+      "message": "App server exited before becoming ready (code=3, signal=null)\nServer log tail:\n"
+    }
+  ],
+  "recorder": {
+    "node": "v24.22.1",
+    "platform": "linux",
+    "playwright": "playwright",
+    "cwd": "/home/hatch/workspace/fastpotify-android/.tmp/proofloop-work"
+  },
+  "truncated": {
+    "console": 0,
+    "pageErrors": 0,
+    "network": 0,
+    "deadClicks": 0
+  }
+}

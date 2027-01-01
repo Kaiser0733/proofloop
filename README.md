@@ -26,10 +26,11 @@ The demo target is **Ledgerly**, a small expense-tracking web app with one reali
 
 1. **Claims** — Step 5 extracts an atomic checklist from the original user request + the agent's done message (strict JSON, once per run).
 2. **Adversarial walkthrough** — Playwright starts the app and executes a scenario JSON: main flow, empty and invalid input, refresh persistence, sign out + signed-out guard, browser Back, stop-halfway refresh, second sign-in, and a 390px phone viewport. Every action yields a timestamp, DOM snapshot, console/page error, network entry (with credential redaction), dead-click detection, and a keyframe screenshot.
-3. **Video** — JPEG frames are captured during the walk and stitched into a constant-framerate H.264 MP4 whose timeline matches the evidence timestamps 1:1 (frame capture + ffmpeg stitch is the verified path on VMs where Chromium's native recording/screenshots wedge; `--video-mode native` uses Playwright `recordVideo` where available). Local loopback apps go through a Node bridge when the sandboxed Chromium cannot reach host loopback.
-4. **Independent Step 5 judge** — fresh Chat Completions call with the video, labeled keyframes, compact evidence, and a strict per-claim JSON schema. `overall` is `pass` only when every claim is `pass`; any `fail` or `unverified` fails the attempt. Timestamps are normalized to `MM:SS`.
-5. **Fix loop** — on failure ProofLoop writes `fix-instruction.md` / `fix-instruction.json` with observed evidence and required fixes, runs `--fix-cmd` (or lets the coding agent patch), and reverifies. Default max is **3 verification attempts total** (initial + up to 2 fix loops); stop early on pass.
-6. **Receipt** — static self-contained HTML page with the video, claim checklist, pass/fail badges, clickable timestamps that seek the video, keyframes, fix instruction, deterministic checks, dead clicks, console/network timeline, and raw artifacts. The final attempt is copied to `final-receipt/index.html` for sharing or StepPage publishing.
+3. **Video** — JPEG frames are captured during the walk and stitched into a constant-framerate H.264 MP4 whose timeline matches the evidence timestamps 1:1 (frame capture + ffmpeg stitch is the verified path on VMs where Chromium's native recording/screenshots wedge; `--video-mode native` uses Playwright `recordVideo` where available). Local loopback apps go through a Node bridge when the sandboxed Chromium cannot reach host loopback; the bridge follows same-origin redirects with the browser URL preserved, forwards every `Set-Cookie` header, retries transient transport errors and has a request timeout. Navigation actions retry transient network errors/HTTP 5xx once by default (`scenario.retry`, or per-action `retries`/`retryDelayMs`). Sensitive values (passwords, tokens, auth/session fields, query-string secrets) are masked in evidence, including form-urlencoded bodies and failed password fills; recorder overlays and Playwright caret styles never pollute dead-click detection; hung requests are finalized as explicit `timedOut` network entries. `screenshot` actions also capture a keyframe, and `click` waits for the element to become visible (`optionalWaitMs` for optional targets).
+4. **Independent Step 5 judge** — fresh Chat Completions call with the video, labeled keyframes, compact evidence, and a strict per-claim JSON schema. `overall` is `pass` only when every claim is `pass`; any `fail` or `unverified` fails the attempt. Timestamps are normalized to `MM:SS`. Transient 408/425/429/5xx/network/timeout errors retry with backoff (honoring `Retry-After`); one repair call fixes unparseable JSON (and both calls are recorded in usage). Timeouts and retry counts are configurable (see env vars).
+5. **Fix loop** — on failure ProofLoop writes `fix-instruction.md` / `fix-instruction.json` with observed evidence and required fixes, runs `--fix-cmd` (or lets the coding agent patch), and reverifies. Default max is **3 verification attempts total** (initial + up to 2 fix loops); stop early on pass. Fix commands have a timeout and a 16 MB output cap.
+6. **Fail-closed error path** — if claim extraction, recording, or the judge fails (API error/timeout, app crash, missing video, etc.), ProofLoop writes `run.json`, `usage.json`, an `overall: "error"` / `judge_error: true` verdict with every claim `unverified`, and a prominent **VERIFICATION ERROR — NO JUDGE VERDICT** receipt (plus `final-receipt/index.html`). It exits `1`, never accepts a claim, and never invokes the fix loop on a judge error.
+7. **Receipt** — static self-contained HTML page with the video, claim checklist, pass/fail badges, clickable timestamps that seek the video, keyframes, fix instruction, deterministic checks, dead clicks, console/network timeline, and raw artifacts. Missing video/keyframes are omitted instead of rendering broken assets, all dynamic text is HTML-escaped, and error receipts are clearly marked. The final attempt (including an error receipt) is copied to `final-receipt/index.html` for sharing or StepPage publishing.
 
 ## Install
 
@@ -43,7 +44,7 @@ npx playwright install chromium   # optional if you already have Chromium; else 
 export STEP_API_KEY="your-stepfun-api-key"
 ```
 
-`STEP_API_KEY` is never hardcoded or committed. Users supply their own key. Optional env vars: `STEP_API_BASE` (default `https://api.stepfun.ai/v1`), `PROOFLOOP_MODEL` (default `step-5`), `PROOFLOOP_CHROME_PATH`, `PROOFLOOP_JUDGE_EFFORT` (default `medium`), `PROOFLOOP_CLAIMS_EFFORT` (default `low`).
+`STEP_API_KEY` is never hardcoded or committed. Users supply their own key. Optional env vars: `STEP_API_BASE` (default `https://api.stepfun.ai/v1`), `PROOFLOOP_MODEL` (default `step-5`), `PROOFLOOP_CHROME_PATH`, `PROOFLOOP_JUDGE_EFFORT` (default `medium`), `PROOFLOOP_CLAIMS_EFFORT` (default `low`), `PROOFLOOP_JUDGE_TIMEOUT_MS` (default 420000), `PROOFLOOP_CLAIMS_TIMEOUT_MS` (default 300000), `PROOFLOOP_JUDGE_RETRIES` / `PROOFLOOP_CLAIMS_RETRIES` (default 2), `PROOFLOOP_RETRY_BASE_MS` (default 1500), `PROOFLOOP_FIX_TIMEOUT_MS` (default 600000), `PROOFLOOP_BRIDGE_TIMEOUT_MS` (default 60000), `PROOFLOOP_FFMPEG_TIMEOUT_MS` (default 300000).
 
 ### Install as a Step Code plugin
 
@@ -105,7 +106,7 @@ node bin/proofloop.js verify \
   --out runs/my-proof --force
 ```
 
-Exit codes: `0` = pass (all claims verified), `2` = fail (findings or max attempts reached), `1` = usage/runtime error including a failed fix command.
+Exit codes: `0` = pass (all claims verified), `2` = fail (findings or max attempts reached), `1` = usage/runtime error including a failed fix command or a claims/recording/judge error (the fail-closed error verdict and receipt are still written).
 
 Other commands:
 
@@ -117,7 +118,7 @@ node bin/proofloop.js --help
 
 ### Scenario JSON
 
-See `demo/scenarios/broken-login.json` for the full example. Supported actions: `goto`, `fill` (`mask: true` for passwords), `click` (`optional: true` skips absent elements), `press`, `wait`, `waitFor`, `reload`, `goBack`, `setViewport`, `screenshot`. Add `checkpoint` to capture a keyframe and `judgeKeyframes` to prioritize up to 12 keyframes for the judge. `check: "no-horizontal-overflow"` records a deterministic mobile assertion. `app.start` launches the app and writes `server.log`.
+See `demo/scenarios/broken-login.json` for the full example. Supported actions: `goto`, `fill` (`mask: true` for passwords), `click` (`optional: true` skips absent elements; `optionalWaitMs` waits briefly first), `press`, `wait`, `waitFor`, `reload`, `goBack`, `setViewport`, `screenshot` (captures a keyframe automatically). Add `checkpoint` to capture a keyframe and `judgeKeyframes` to prioritize up to 12 keyframes for the judge. `check: "no-horizontal-overflow"` records a deterministic mobile assertion. `app.start` launches the app and writes `server.log`. Navigation actions (`goto`, `reload`) retry transient errors/HTTP 5xx once by default; configure with top-level `"retry": { "navigationRetries": 2, "delayMs": 500 }` or per-action `retries` / `retryDelayMs`. `--out` refuses directories that contain the working tree, filesystem root, or any input file (including with `--force`).
 
 ### Fix instruction format
 
@@ -144,7 +145,7 @@ On any failing/unverified claim ProofLoop writes `attempt-N/fix-instruction.md`:
 
 ## Self-contained receipt
 
-Each attempt gets `attempt-N/receipt/index.html` (and the final attempt is copied to `final-receipt/index.html`). It is a single static page with relative assets under `assets/` and `data/`: playable MP4, clickable `MM:SS` chips that seek the video, per-claim verdicts/observed/reason/fix, keyframes, deterministic checks and dead clicks, steps timeline, console/page errors, network evidence, and links to raw `evidence.json`, `verdict.json`, `claims.json`, `fix-instruction.*`, `server.log`. Mock runs display a prominent **MOCK JUDGE — NOT STEP 5** banner.
+Each attempt gets `attempt-N/receipt/index.html` (and the final attempt is copied to `final-receipt/index.html`). It is a single static page with relative assets under `assets/` and `data/`: playable MP4, clickable `MM:SS` chips that seek the video, per-claim verdicts/observed/reason/fix, keyframes, deterministic checks and dead clicks, steps timeline, console/page errors, network evidence, and links to raw `evidence.json`, `verdict.json`, `claims.json`, `fix-instruction.*`, `server.log`. Mock runs display a prominent **MOCK JUDGE — NOT STEP 5** banner; failed verification runs display **VERIFICATION ERROR — NO JUDGE VERDICT** with the error stage/message and omitted missing assets.
 
 Publish the `final-receipt/` folder with the StepPage plugin when you want a public link.
 
@@ -170,7 +171,7 @@ scripts/build-demo-video.py   Legacy 60s demo video builder (Pillow slides + ffm
 demo/                    Ledgerly demo app (broken/fixed variants) + scenario + fix script
 demo/proofloop-demo-v2.mp4   71.6s 1080p Remotion demo video (real run footage + original music bed + SFX)
 demo/proofloop-demo-60s.mp4   60-second legacy demo video (real run footage + verdict slides)
-test/                    Unit + mock-API integration tests (`npm test`)
+test/                    Unit, mock-API and stress/integration tests (`npm test`); fixtures under test/fixtures/
 runs/demo/               Real Step 5 demo run artifacts (video, evidence, verdicts, receipts)
 DEMO-REPORT.md           Build report, verification evidence, and artifact traceability for the v2 demo
 runs/demo-video-check.log    ffprobe + test verification log for the legacy 60s demo video
@@ -182,6 +183,7 @@ runs/demo-video-check.log    ffprobe + test verification log for the legacy 60s 
 - **Loopback bridge:** sandboxed Chromium may have no route to host `127.0.0.1`; ProofLoop automatically bridges loopback URLs through Node `fetch` while preserving HTTP statuses, bodies, response events, and console errors (`--bridge off` disables).
 - **Judge honesty:** the mock judge is for offline plumbing tests only and is always labeled. Real verdicts require `STEP_API_KEY` and `--judge step-5`.
 - **Demo video v2 (Remotion):** built deterministically from `runs/demo/` with `cd remotion && npm install && npx remotion browser ensure && npm run audio && npm run render` (Node 20+, Python 3 with numpy, ffmpeg). `npm run sync` copies the real attempt recordings/screenshots and captures the real receipt page; no `Math.random`/`Date.now` is used in the composition. See `DEMO-REPORT.md` for frame checks, loudness, and silence checks.
+- **Stress hardening (STRESS-BRIEF):** the test suite includes a live Playwright fixture app covering delayed UI, dead clicks, flaky 503 retries, bridge redirects and duplicate cookies, secret redaction, hung-request timeouts, claims/judge API failures and timeouts, recording failure error receipts, fix-command timeouts, destructive `--out` guards, hostile HTML escaping and receipt rendering without video/keyframes. All stress tests use mocks/local fixtures — no Step 5 credits are spent on failure-path tests.
 - **Scope v1:** web apps only (no Android/desktop recording).
 
 ## License
